@@ -1,0 +1,36 @@
+// The one place that remembers what the app is showing.
+// Other files import this object, change it, then redraw the part that changed.
+export const state = {
+  screen: "dashboard",   // which screen is open
+  look: "",              // the weather scene behind the page
+  preview: "",           // a scene chosen in Settings, or "" for the real weather
+  theme: "auto",         // "auto" follows the weather, or "light" / "dark"
+
+  search: {
+    status: "idle",      // "idle", "loading", "success" or "error"
+    text: "",            // what the user searched for
+    results: [],         // the cities that were found
+    message: ""          // a line about the visitor's location, or "" for the usual line
+  },
+
+  // The city on the dashboard. Only null at the start, while the page finds out where the visitor is.
+  destination: null,
+
+  // "loading", "success" or "error". After success it also holds the temperature, wind,
+  // humidity, rain chance, weather code, sunrise, sunset and the seven days.
+  weather: { status: "loading" }
+};
+
+// The first city when the visitor's own city is not known, so the dashboard is never empty
+export const paris = {
+  id: 2988507,
+  name: "Paris",
+  kind: "",              // "" for a town, otherwise "Island", "Mountain", "Country"…
+  region: "Île-de-France Region",
+  country: "France",
+  countryCode: "FR",
+  latitude: 48.85341,
+  longitude: 2.3488,
+  timezone: "Europe/Paris",
+  population: 2138551
+};

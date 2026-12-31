@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 160 60" width="160" height="60">
+  <style>
+    .leg { transform-box: fill-box; transform-origin: 50% 0; animation: step var(--t) ease-in-out infinite alternate; }
+    .back { animation-direction: alternate-reverse; }
+    @keyframes step { from { transform: rotate(var(--a)); } to { transform: rotate(calc(var(--a) * -1)); } }
+    .leg { --t: 1.5s; --a: 9deg; }
+    .tail { transform-origin: 41px -42px; animation: swing 2.3s ease-in-out infinite alternate; }
+    @keyframes swing { from { transform: rotate(-12deg); } to { transform: rotate(16deg); } }
+    .ear { transform-origin: -21px -51px; animation: flap 3.1s ease-in-out infinite; }
+    @keyframes flap { 0%, 55%, 100% { transform: none; } 68%, 88% { transform: skewX(12deg) scaleX(.72); } 78% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <!-- An elephant and her calf -->
+  <ellipse cx="109" cy="55.6" rx="35" ry="3.8" fill="#4c4634" opacity=".42"/><g transform="translate(116 55.4) scale(-.86 .86)"><path class="leg back" fill="#525c5d" d="M-9.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="leg" fill="#525c5d" d="M13.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="tail" fill="none" stroke="#525c5d" stroke-width="2.4" stroke-linecap="round" d="M41-42q5 9 2 20"/><path class="leg back" fill="#5f6969" d="M24.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="leg" fill="#6d7676" d="M-21.5-26h13l-.7 26q-6 2-11.6 0z"/><path fill="#6d7676" d="M38-14q-7 5-14-4-5-8-14-8H-4q-10 0-18 2-3-4-6-10l-4 2q-3 12-5 22-1 6 4 7l-1 4q-9 0-9-9 1-14 3-26-1-14 9-19 8-4 16 0 10-7 28-6 22 1 28 16 4 10 2 24z"/><path fill="#5f6969" d="M38-14q-7 5-14-4 8-8 13-24 4 10 2 24z"/><path fill="#8f9998" d="M-31-57q8-4 16 0 10-7 28-6 16 1 24 11-14-8-26-7-14 0-22 5-10-4-20-3z"/><path fill="#f1efe2" d="M-34-31q-6 6-12 6 4 4 14-1z"/><path class="ear" fill="#525c5d" d="M-22-52q12-4 14 8 1 14-8 20-8-6-9-16z"/><circle cx="-31" cy="-44" r="1.5" fill="#23292a"/></g><ellipse cx="30" cy="56.6" rx="21" ry="2.8" fill="#4c4634" opacity=".42"/><g transform="translate(34 56.4) scale(-.5 .5)"><path class="leg back" fill="#525c5d" d="M-9.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="leg" fill="#525c5d" d="M13.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="tail" fill="none" stroke="#525c5d" stroke-width="2.4" stroke-linecap="round" d="M41-42q5 9 2 20"/><path class="leg back" fill="#5f6969" d="M24.5-26h13l-.7 26q-6 2-11.6 0z"/><path class="leg" fill="#6d7676" d="M-21.5-26h13l-.7 26q-6 2-11.6 0z"/><path fill="#6d7676" d="M38-14q-7 5-14-4-5-8-14-8H-4q-10 0-18 2-3-4-6-10l-4 2q-3 12-5 22-1 6 4 7l-1 4q-9 0-9-9 1-14 3-26-1-14 9-19 8-4 16 0 10-7 28-6 22 1 28 16 4 10 2 24z"/><path fill="#5f6969" d="M38-14q-7 5-14-4 8-8 13-24 4 10 2 24z"/><path fill="#8f9998" d="M-31-57q8-4 16 0 10-7 28-6 16 1 24 11-14-8-26-7-14 0-22 5-10-4-20-3z"/><path fill="#f1efe2" d="M-34-31q-6 6-12 6 4 4 14-1z"/><path class="ear" fill="#525c5d" d="M-22-52q12-4 14 8 1 14-8 20-8-6-9-16z"/><circle cx="-31" cy="-44" r="1.5" fill="#23292a"/></g>
+</svg>

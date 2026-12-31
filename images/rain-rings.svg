@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 480 190" width="480" height="190">
+  <style>
+    path { fill: none; stroke: #dfeaef; stroke-width: 1.1; opacity: 0; animation: ring var(--t) ease-out var(--d) infinite; }
+    @keyframes ring { from { transform: scale(0.1); opacity: 0.85; } 85%, to { transform: scale(1); opacity: 0; } }
+    @media (prefers-reduced-motion: reduce) { path { animation: none; opacity: 0.3; } }
+  </style>
+  <g transform="translate(52 22)"><path style="--t:2.6s;--d:-0s" d="M-13 0a13 5.5 0 1 0 26 0a13 5.5 0 1 0 -26 0M-7.1 0a7.2 3 0 1 0 14.3 0a7.2 3 0 1 0 -14.3 0"/></g>
+  <g transform="translate(176 72)"><path style="--t:3.3s;--d:-1.1s" d="M-17 0a17 7.1 0 1 0 34 0a17 7.1 0 1 0 -34 0M-9.4 0a9.4 3.9 0 1 0 18.7 0a9.4 3.9 0 1 0 -18.7 0"/></g>
+  <g transform="translate(292 28)"><path style="--t:4s;--d:-2.2s" d="M-13 0a13 5.5 0 1 0 26 0a13 5.5 0 1 0 -26 0M-7.1 0a7.2 3 0 1 0 14.3 0a7.2 3 0 1 0 -14.3 0"/></g>
+  <g transform="translate(408 58)"><path style="--t:3s;--d:-3.3s" d="M-16 0a16 6.7 0 1 0 32 0a16 6.7 0 1 0 -32 0M-8.8 0a8.8 3.7 0 1 0 17.6 0a8.8 3.7 0 1 0 -17.6 0"/></g>
+</svg>

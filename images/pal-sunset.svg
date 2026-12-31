@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="580 400 140 125" width="140" height="125">
+  <style>
+    .side { animation: side 11s ease-in-out infinite; }
+    @keyframes side { 0%, 22%, 100% { transform: none; } 34%, 58% { transform: translateX(22px); } 68%, 80% { transform: translateX(8px); } 92% { transform: none; } }
+    .feet { animation: feet .3s ease-in-out infinite alternate; }
+    @keyframes feet { to { transform: translateY(-1px) rotate(2.5deg); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <!-- A crab on the suitcase. It walks sideways, of course -->
+  <g transform="translate(622 481)"><g class="side"><g class="feet"><path fill="none" stroke="#9c3f27" stroke-width="1.6" stroke-linecap="round" d="M-7-3l-5 3M-6-2l-4 4M7-3l5 3M6-2l4 4M-7-7l-6-5M7-7l6-5"/><path fill="#c4532f" d="M-14-13q0-5 5-5-3 3 1 4-2 4-6 1zM14-13q0-5-5-5 3 3-1 4 2 4 6 1z"/><path fill="#c4532f" d="M-9-4q0-7 9-7t9 7q-2 5-9 5t-9-5z"/><path fill="#e0805a" d="M-6-7q2-3 6-3t6 3q-6-2-12 0z"/><path stroke="#9c3f27" stroke-width="1.2" d="M-3-10v-3M3-10v-3"/><circle cx="-3" cy="-14" r="1.4" fill="#2a1a18"/><circle cx="3" cy="-14" r="1.4" fill="#2a1a18"/></g></g></g>
+</svg>

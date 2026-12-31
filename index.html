@@ -1,0 +1,619 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>NextHalt: smart travel planner</title>
+  <meta name="description" content="Plan trips with live weather, currency conversion and a day-by-day itinerary.">
+  <link rel="icon" href="images/favicon.svg">
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Anek+Latin:wdth,wght@75..125,100..800&display=swap">
+
+  <link rel="stylesheet" href="css/weather.css">
+  <link rel="stylesheet" href="css/scenery.css">
+  <link rel="stylesheet" href="css/style.css">
+  <script type="module" src="js/app.js"></script>
+</head>
+<body>
+
+<!-- Everything sits inside .app. Two attributes control how it looks:
+     data-weather picks the scene and colours, data-screen says which screen is open. -->
+<div class="app" data-weather="sunny" data-screen="dashboard">
+
+  <!-- ==================== Scenery ==================== -->
+  <div class="scene" id="main-scene" aria-hidden="true">
+    <div class="bridge"></div>
+    <div class="rail"></div>
+    <div class="train">
+      <div class="headlight"></div>
+      <!-- Three windows on phones, seven on very wide screens, five on all others -->
+      <picture>
+        <source media="(max-width: 760px)" srcset="images/train-short.svg">
+        <source media="(min-width: 1700px)" srcset="images/train-long.svg">
+        <img src="images/train.svg" alt="">
+      </picture>
+    </div>
+  </div>
+  <!-- The land below the bridge, down to the end of the page, with the things that move on it -->
+  <div class="ground" aria-hidden="true">
+    <i class="traveller"></i>
+    <i class="companion"></i>
+  </div>
+  <div class="bridge-shadow" aria-hidden="true"></div>
+  <div class="ripples" aria-hidden="true"><i></i><i></i></div>
+
+  <!-- The thick fog over the scene, drawn by fog.js -->
+  <canvas class="thick-fog" width="240" height="108" aria-hidden="true"></canvas>
+
+  <!-- Rain, snow, fog and leaves that fall behind the whole page -->
+  <div class="falling" aria-hidden="true">
+    <div class="rain"><i></i><i></i></div>
+    <div class="snow"><i></i><i></i><i></i></div>
+    <div class="fog"><i></i><i></i></div>
+    <div class="leaves"><i></i><i></i><i></i><i></i><i></i><i></i></div>
+  </div>
+
+  <!-- ==================== Header ==================== -->
+  <header class="header bar">
+    <button class="logo" data-go="dashboard" aria-label="NextHalt, go to the dashboard">
+      <svg aria-hidden="true"><use href="images/icons.svg#logo"/></svg>
+      <span>NextHalt</span>
+    </button>
+
+    <form class="search" id="search-form" role="search">
+      <svg class="icon" aria-hidden="true"><use href="images/icons.svg#search"/></svg>
+      <input type="search" id="search-input" placeholder="Search for a city" aria-label="Search for a city" autocomplete="off">
+    </form>
+
+    <p class="next-halt">Welcome aboard</p>
+    <button class="round-button" id="refresh-button" aria-label="Refresh weather and exchange rate">
+      <svg class="icon"><use href="images/icons.svg#refresh"/></svg>
+    </button>
+    <button class="text-button" data-go="trips">Saved trips</button>
+    <button class="text-button" data-go="compare">Compare</button>
+    <button class="round-button" id="theme-button" aria-label="Switch between light and dark">
+      <svg class="icon"><use href="images/icons.svg#theme"/></svg>
+    </button>
+  </header>
+
+  <!-- Sunrise and sunset labels under the railway line -->
+  <div class="day-marks" hidden>
+    <p>Sunrise <b id="sunrise"></b></p>
+    <p>Sunset <b id="sunset"></b></p>
+  </div>
+
+  <div class="layout">
+
+    <!-- ==================== Sidebar (a bottom bar on phones) ==================== -->
+    <nav class="sidebar bar" aria-label="Main">
+      <button data-go="dashboard" aria-current="page"><svg class="icon"><use href="images/icons.svg#home"/></svg>Dashboard</button>
+      <button data-go="search"><svg class="icon"><use href="images/icons.svg#search"/></svg>Search</button>
+      <button data-go="trips"><svg class="icon"><use href="images/icons.svg#ticket"/></svg>Trips</button>
+      <button data-go="compare"><svg class="icon"><use href="images/icons.svg#compare"/></svg>Compare</button>
+      <button data-go="itinerary"><svg class="icon"><use href="images/icons.svg#route"/></svg>Itinerary</button>
+      <button data-go="settings"><svg class="icon"><use href="images/icons.svg#settings"/></svg>Settings</button>
+    </nav>
+
+    <main>
+      <p class="next-halt phone-only">Welcome aboard</p>
+
+      <!-- ==================== Dashboard ==================== -->
+      <section class="screen" id="dashboard">
+        <div class="hero">
+          <div class="hero-place">
+            <!-- These first words stay until the page knows which city to show (see location.js) -->
+            <h1 class="city-name" id="city-name" style="--letters: 5">Hello</h1>
+            <p class="city-region" id="city-region">Finding your location…</p>
+            <ul class="facts">
+              <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#drop"/></svg>Rain <b id="rain-chance"></b></li>
+              <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#wind"/></svg>Wind <b id="wind"></b></li>
+              <li>Humidity <b id="humidity"></b></li>
+              <li hidden>Population <b id="population"></b></li>
+              <li id="coordinates">Position <b>–</b></li>
+              <li id="timezone">Time zone <b>–</b></li>
+            </ul>
+          </div>
+          <div class="hero-weather">
+            <p class="temperature" id="temperature"></p>
+            <div>
+              <p id="condition" role="status"></p>
+              <p id="local-time"></p>
+            </div>
+          </div>
+        </div>
+
+        <div class="tiles">
+          <!-- Seven-day forecast. --low and --high place each bar between the week's coldest and warmest. -->
+          <section class="panel wide forecast">
+            <div class="panel-head">
+              <h2>Next seven days</h2>
+              <p class="soft">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+            </div>
+            <ol class="week" id="week"></ol>
+          </section>
+
+          <!-- Budget summary -->
+          <section class="panel narrow budget">
+            <div class="panel-head">
+              <h2>Paris in March</h2>
+              <p class="soft">41% of budget used</p>
+            </div>
+            <p class="amount-left">₹88,500 left</p>
+            <div class="spend-bar" role="img" aria-label="₹61,500 of ₹1,50,000 spent">
+              <i style="--colour: var(--accommodation); width: 18.7%"></i>
+              <i style="--colour: var(--food); width: 5.6%"></i>
+              <i style="--colour: var(--transportation); width: 4.4%"></i>
+              <i style="--colour: var(--activities); width: 8.3%"></i>
+              <i style="--colour: var(--shopping); width: 4%"></i>
+            </div>
+            <ul class="spend-list">
+              <li style="--colour: var(--accommodation)"><i></i>Accommodation<b>₹28,000</b></li>
+              <li style="--colour: var(--food)"><i></i>Food<b>₹8,400</b></li>
+              <li style="--colour: var(--transportation)"><i></i>Transportation<b>₹6,600</b></li>
+              <li style="--colour: var(--activities)"><i></i>Activities<b>₹12,500</b></li>
+              <li style="--colour: var(--shopping)"><i></i>Shopping<b>₹6,000</b></li>
+            </ul>
+            <dl class="budget-figures">
+              <div><dt>Budget</dt><dd>₹1,50,000</dd></div>
+              <div><dt>Spent</dt><dd>₹61,500</dd></div>
+              <div><dt>Daily average</dt><dd>₹12,300</dd></div>
+            </dl>
+          </section>
+
+          <!-- Next day of the trip, drawn as a metro line. --next is the colour of the following stop. -->
+          <section class="panel wide next-day">
+            <div class="panel-head">
+              <h2>Thursday 11 March</h2>
+              <p class="soft">4 stops, ₹12,000</p>
+            </div>
+            <ol class="line-across">
+              <li style="--colour: var(--transportation); --next: var(--activities)"><time>08:00</time><i class="stop-dot"></i><h3>Train into the city</h3><p class="soft">Gare du Nord</p><b>₹1,200</b></li>
+              <li style="--colour: var(--activities); --next: var(--food)"><time>10:00</time><i class="stop-dot"></i><h3>Eiffel Tower</h3><p class="soft">Champ de Mars</p><b>₹2,800</b></li>
+              <li style="--colour: var(--food); --next: var(--shopping)"><time>13:30</time><i class="stop-dot"></i><h3>Lunch in Le Marais</h3><p class="soft">Rue des Rosiers</p><b>₹2,000</b></li>
+              <li style="--colour: var(--shopping)"><time>16:00</time><i class="stop-dot"></i><h3>Galeries Lafayette</h3><p class="soft">Boulevard Haussmann</p><b>₹6,000</b></li>
+            </ol>
+            <div class="buttons"><button class="button" data-go="itinerary">Open itinerary</button></div>
+          </section>
+
+          <!-- Currency converter -->
+          <section class="panel narrow converter">
+            <h2>Convert your budget</h2>
+            <form id="converter-form" novalidate>
+              <div class="money-boxes">
+                <div class="money">
+                  <label for="amount">You have</label>
+                  <input id="amount" inputmode="decimal" value="150000">
+                  <select id="from-currency" aria-label="From currency"><option>INR</option><option>USD</option><option>GBP</option></select>
+                </div>
+                <div class="money">
+                  <label for="converted">You get</label>
+                  <output id="converted">1,513.65</output>
+                  <select id="to-currency" aria-label="To currency"><option>EUR</option><option>GBP</option><option>JPY</option></select>
+                </div>
+                <button type="button" class="round-button swap-button" aria-label="Swap currencies">
+                  <svg class="icon"><use href="images/icons.svg#swap"/></svg>
+                </button>
+              </div>
+              <div class="panel-head">
+                <p>1 INR is 0.010091 EUR<br>Updated 24 December 2026</p>
+                <button class="button">Convert</button>
+              </div>
+            </form>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== Search ==================== -->
+      <section class="screen" id="search" hidden>
+        <div class="screen-title">
+          <h1>Where to next?</h1>
+          <p id="search-summary" role="status"></p>
+          <button class="button" id="location-button">Use my location</button>
+        </div>
+        <ul class="results" id="results"></ul>
+
+        <h2 class="section-title">Your favourites</h2>
+        <div class="favourites">
+          <button class="card favourite" data-weather="night" data-go="dashboard"><span class="scene"></span><strong>Tokyo</strong><span>Japan</span></button>
+          <button class="card favourite" data-weather="sunny" data-go="dashboard"><span class="scene"></span><strong>Panjim</strong><span>Goa, India</span></button>
+          <button class="card favourite" data-weather="rain" data-go="dashboard"><span class="scene"></span><strong>London</strong><span>United Kingdom</span></button>
+        </div>
+      </section>
+
+      <!-- ==================== Saved trips ==================== -->
+      <section class="screen" id="trips" hidden>
+        <div class="screen-title">
+          <h1>Saved trips</h1>
+          <p>3 trips on this device</p>
+        </div>
+        <div class="trip-list">
+          <article class="card trip" data-weather="sunset">
+            <div class="scene"></div>
+            <h2>Paris in March</h2>
+            <p>Paris, France<br>10 to 14 March 2027</p>
+            <footer>
+              <div class="panel-head"><b>₹88,500 left</b><span>41% used</span></div>
+              <div class="meter"><i style="width: 41%"></i></div>
+              <div class="buttons">
+                <button class="button" data-go="itinerary">Open</button>
+                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
+                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+              </div>
+            </footer>
+          </article>
+          <article class="card trip" data-weather="snow">
+            <div class="scene"></div>
+            <h2>New year in Manali</h2>
+            <p>Manali, India<br>30 December to 3 January</p>
+            <footer>
+              <div class="panel-head"><b>₹4,800 left</b><span>88% used</span></div>
+              <div class="meter"><i style="width: 88%"></i></div>
+              <div class="buttons">
+                <button class="button" data-go="itinerary">Open</button>
+                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
+                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+              </div>
+            </footer>
+          </article>
+          <article class="card trip" data-weather="sunny">
+            <div class="scene"></div>
+            <h2>Goa long weekend</h2>
+            <p>Panjim, India<br>23 to 26 January 2027</p>
+            <footer>
+              <div class="panel-head"><b>₹11,600 left</b><span>61% used</span></div>
+              <div class="meter"><i style="width: 61%"></i></div>
+              <div class="buttons">
+                <button class="button" data-go="itinerary">Open</button>
+                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
+                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+              </div>
+            </footer>
+          </article>
+          <button class="panel new-trip" data-open="trip-dialog">
+            <span class="round-button"><svg class="icon"><use href="images/icons.svg#plus"/></svg></span>
+            Plan a new trip
+          </button>
+        </div>
+      </section>
+
+      <!-- ==================== Compare ==================== -->
+      <section class="screen" id="compare" hidden>
+        <h1 class="screen-reader-only">Compare two cities</h1>
+        <div class="compare-cards">
+          <article class="card" data-weather="sunny">
+            <div class="scene"></div>
+            <h2>Paris</h2>
+            <p class="temperature">14°</p>
+            <p class="condition">Clear sky</p>
+            <dl>
+              <div><dt>Local time</dt><dd>12:30</dd></div>
+              <div><dt>Timezone</dt><dd>Europe/Paris</dd></div>
+              <div><dt>Rain</dt><dd>0%</dd></div>
+              <div><dt>Week, low to high</dt><dd>-2° to 15°</dd></div>
+              <div><dt>₹10,000 becomes</dt><dd>€100.91</dd></div>
+              <div><dt>Coordinates</dt><dd>48.85, 2.35</dd></div>
+            </dl>
+          </article>
+          <article class="card" data-weather="night">
+            <div class="scene"></div>
+            <h2>Tokyo</h2>
+            <p class="temperature">8°</p>
+            <p class="condition">Clear sky</p>
+            <dl>
+              <div><dt>Local time</dt><dd>20:30</dd></div>
+              <div><dt>Timezone</dt><dd>Asia/Tokyo</dd></div>
+              <div><dt>Rain</dt><dd>0%</dd></div>
+              <div><dt>Week, low to high</dt><dd>-2° to 16°</dd></div>
+              <div><dt>₹10,000 becomes</dt><dd>¥17,453</dd></div>
+              <div><dt>Coordinates</dt><dd>35.69, 139.69</dd></div>
+            </dl>
+          </article>
+        </div>
+      </section>
+
+      <!-- ==================== Itinerary ==================== -->
+      <section class="screen" id="itinerary" hidden>
+        <div class="screen-title">
+          <h1>Paris in March</h1>
+          <p>10 to 14 March 2027</p>
+          <button class="button" data-open="activity-dialog">Add activity</button>
+        </div>
+        <div class="itinerary-columns">
+          <section class="panel">
+            <div class="filters">
+              <button class="pill" aria-pressed="false">All days</button>
+              <button class="pill" aria-pressed="false">Wed 10</button>
+              <button class="pill" aria-pressed="true">Thu 11</button>
+              <button class="pill" aria-pressed="false">Fri 12</button>
+              <button class="pill" aria-pressed="false">Sat 13</button>
+              <button class="pill" aria-pressed="false">Sun 14</button>
+              <select aria-label="Category">
+                <option>All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option>
+                <option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option>
+              </select>
+            </div>
+            <div class="panel-head">
+              <h2>Thursday 11 March</h2>
+              <p class="soft">3 stops, ₹6,200</p>
+            </div>
+            <ol class="line-down">
+              <li style="--colour: var(--transportation); --next: var(--activities)">
+                <div class="times"><time>08:00</time><time>09:00</time></div>
+                <i class="stop-dot"></i>
+                <div class="stop">
+                  <h3>Train into the city</h3>
+                  <p class="cost">₹1,200</p>
+                  <p class="soft">Gare du Nord</p>
+                  <p class="soft category"><i></i>Transport</p>
+                  <div class="buttons">
+                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+                  </div>
+                </div>
+              </li>
+              <li style="--colour: var(--activities); --next: var(--activities)">
+                <div class="times"><time>10:00</time><time>12:00</time></div>
+                <i class="stop-dot"></i>
+                <div class="stop">
+                  <h3>Eiffel Tower</h3>
+                  <p class="cost">₹2,800</p>
+                  <p class="soft">Champ de Mars</p>
+                  <p class="soft category"><i></i>Sightseeing</p>
+                  <div class="buttons">
+                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+                  </div>
+                </div>
+              </li>
+              <li style="--colour: var(--activities)">
+                <div class="times"><time>11:00</time><time>13:00</time></div>
+                <i class="stop-dot"></i>
+                <div class="stop">
+                  <h3>Louvre Museum</h3>
+                  <p class="cost">₹2,200</p>
+                  <p class="soft">Rue de Rivoli</p>
+                  <p class="soft category"><i></i>Sightseeing</p>
+                  <div class="buttons">
+                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+                  </div>
+                  <p class="message"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#alert"/></svg>Overlaps with Eiffel Tower, 10:00 to 12:00</p>
+                </div>
+              </li>
+            </ol>
+          </section>
+
+          <section class="panel budget">
+            <div class="panel-head">
+              <h2>Budget</h2>
+              <p class="soft">41% used</p>
+            </div>
+            <p class="amount-left">₹88,500 left</p>
+            <div class="spend-bar" role="img" aria-label="₹61,500 of ₹1,50,000 spent">
+              <i style="--colour: var(--accommodation); width: 18.7%"></i>
+              <i style="--colour: var(--food); width: 5.6%"></i>
+              <i style="--colour: var(--transportation); width: 4.4%"></i>
+              <i style="--colour: var(--activities); width: 8.3%"></i>
+              <i style="--colour: var(--shopping); width: 4%"></i>
+            </div>
+            <ul class="spend-list">
+              <li style="--colour: var(--accommodation)"><i></i>Accommodation<b>₹28,000</b></li>
+              <li style="--colour: var(--food)"><i></i>Food<b>₹8,400</b></li>
+              <li style="--colour: var(--transportation)"><i></i>Transportation<b>₹6,600</b></li>
+              <li style="--colour: var(--activities)"><i></i>Activities<b>₹12,500</b></li>
+              <li style="--colour: var(--shopping)"><i></i>Shopping<b>₹6,000</b></li>
+            </ul>
+            <dl class="budget-figures">
+              <div><dt>Budget</dt><dd>₹1,50,000</dd></div>
+              <div><dt>Spent</dt><dd>₹61,500</dd></div>
+              <div><dt>Daily average</dt><dd>₹12,300</dd></div>
+            </dl>
+          </section>
+        </div>
+      </section>
+
+      <!-- ==================== Settings ==================== -->
+      <section class="screen" id="settings" hidden>
+        <div class="screen-title"><h1>Settings</h1><p>Saved on this device</p></div>
+        <div class="panel settings-panel">
+          <div class="setting">
+            <div>
+              <h2>Theme</h2>
+              <p class="soft">Panels follow the weather unless you pick light or dark.</p>
+            </div>
+            <div class="buttons" id="theme-choices">
+              <button class="pill" data-theme-choice="auto" aria-pressed="true">Match weather</button>
+              <button class="pill" data-theme-choice="light" aria-pressed="false">Light</button>
+              <button class="pill" data-theme-choice="dark" aria-pressed="false">Dark</button>
+            </div>
+          </div>
+          <div class="setting">
+            <div>
+              <h2>Preview a weather</h2>
+              <p class="soft">Shows any scene, whatever the real weather is.</p>
+            </div>
+            <select id="look-select" aria-label="Preview a weather">
+              <option value="">Real weather</option>
+              <option value="sunny">Sunny</option>
+              <option value="dull">Dull</option>
+              <option value="rain">Rain</option>
+              <option value="storm">Storm</option>
+              <option value="snow">Snow</option>
+              <option value="fog">Fog</option>
+              <option value="sunset">Sunset</option>
+              <option value="night">Night</option>
+            </select>
+          </div>
+          <div class="setting">
+            <div>
+              <h2>Home currency</h2>
+              <p class="soft">Used for new trips and the converter.</p>
+            </div>
+            <select id="home-currency" aria-label="Home currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+          </div>
+          <div class="setting">
+            <div>
+              <h2>Saved data</h2>
+              <p class="soft">Deletes every trip and favourite on this device.</p>
+            </div>
+            <button class="button danger">Delete everything</button>
+          </div>
+        </div>
+        <p class="credits">Weather and city data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. The name of your location by <a href="https://www.bigdatacloud.com/">BigDataCloud</a>. Exchange rates by <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
+        <p class="credits">Your location is rounded to about 1 km before it goes to Open-Meteo and BigDataCloud. NextHalt doesn't store it.</p>
+      </section>
+    </main>
+
+    <!-- ==================== Footer: the last halt ==================== -->
+    <footer class="halt">
+      <img class="last-train" src="images/halt-train.svg" alt="">
+      <div class="panel halt-sign">
+        <h2><svg aria-hidden="true"><use href="images/icons.svg#logo"/></svg>NextHalt</h2>
+        <p>Plan trips with live weather, currency conversion and a day-by-day itinerary.</p>
+        <p class="soft">Weather and city data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. Exchange rates by <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
+      </div>
+      <nav class="panel halt-board" aria-label="All screens">
+        <h2>Departures</h2>
+        <button data-go="dashboard">Dashboard</button>
+        <button data-go="search">Search</button>
+        <button data-go="trips">Saved trips</button>
+        <button data-go="compare">Compare</button>
+        <button data-go="itinerary">Itinerary</button>
+        <button data-go="settings">Settings</button>
+      </nav>
+      <div class="halt-clock">
+        <div class="clock" aria-hidden="true"><i></i><i></i></div>
+        <p class="next-halt">Welcome aboard</p>
+      </div>
+    </footer>
+  </div>
+
+  <!-- ==================== Pop-ups ==================== -->
+  <dialog class="panel" id="activity-dialog" aria-labelledby="activity-title">
+    <h2 id="activity-title">Add activity</h2>
+    <form class="form" id="activity-form" method="dialog" novalidate>
+      <label class="field full"><span>Title</span><input name="title"></label>
+      <label class="field full"><span>Location</span><input name="location"></label>
+      <label class="field third"><span>Date</span><input type="date" name="date"></label>
+      <label class="field third time"><span>Starts</span><input type="time" name="start"></label>
+      <label class="field third time"><span>Ends</span><input type="time" name="end"></label>
+      <label class="field half"><span>Category</span>
+        <select name="category">
+          <option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option>
+          <option>Transport</option><option>Hotel</option><option>Other</option>
+        </select>
+      </label>
+      <label class="field half"><span>Cost in INR</span><input name="cost" inputmode="decimal"></label>
+      <label class="field full"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="buttons full">
+        <button type="button" class="button quiet" data-close>Cancel</button>
+        <button class="button">Save activity</button>
+      </div>
+    </form>
+  </dialog>
+
+  <dialog class="panel" id="trip-dialog" aria-labelledby="trip-title">
+    <h2 id="trip-title">Plan a trip</h2>
+    <form class="form" id="trip-form" method="dialog" novalidate>
+      <label class="field full"><span>Trip name</span><input name="name"></label>
+      <label class="field half"><span>Start date</span><input type="date" name="startDate"></label>
+      <label class="field half"><span>End date</span><input type="date" name="endDate"></label>
+      <label class="field half"><span>Budget</span><input name="budget" inputmode="decimal"></label>
+      <label class="field half"><span>Currency</span><select name="currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+      <label class="field full"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+      <div class="buttons full">
+        <button type="button" class="button quiet" data-close>Cancel</button>
+        <button class="button">Save trip</button>
+      </div>
+    </form>
+  </dialog>
+</div>
+
+<!-- Cards that JavaScript copies (see copyTemplate in ui.js) -->
+<template id="result-card">
+  <li class="panel result">
+    <div>
+      <h2></h2>
+      <p class="soft"></p>
+    </div>
+    <button class="button" data-action="choose">Choose</button>
+  </li>
+</template>
+
+<template id="day-card">
+  <li class="day">
+    <b></b>
+    <svg class="icon" aria-hidden="true"><use/></svg>
+    <span class="day-label"></span>
+    <div class="range"><i></i><span class="high"></span><span class="low"></span></div>
+    <span class="day-rain"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#drop"/></svg><span></span></span>
+  </li>
+</template>
+
+<template id="loading-card">
+  <li class="panel loading"></li>
+</template>
+
+<template id="notice-card">
+  <li class="panel notice">
+    <h2></h2>
+    <p class="soft"></p>
+    <button class="button" data-action="retry">Try again</button>
+  </li>
+</template>
+
+<!-- One full set of scenery. scene.js copies it, and scenery.css shows only the
+     pieces that belong to the current weather. -->
+<template id="scenery">
+  <div class="sky"></div>
+  <div class="stars"></div>
+  <div class="shooting-star"></div>
+  <div class="moon"></div>
+  <div class="sunlight"></div>
+  <div class="sun"></div>
+  <div class="cloud-cover"></div>
+  <div class="clouds">
+    <img src="images/cloud-1.svg" alt="">
+    <img src="images/cloud-2.svg" alt="">
+    <img src="images/cloud-1.svg" alt="">
+  </div>
+  <div class="low-clouds">
+    <img src="images/cloud-2.svg" alt="">
+    <img src="images/cloud-1.svg" alt="">
+  </div>
+  <img class="birds" src="images/birds.svg" alt="">
+  <div class="flash"></div>
+  <svg class="bolt" viewBox="0 0 260 340">
+    <polyline class="trunk"/><polyline/><polyline/><polyline/><polyline/>
+  </svg>
+  <img class="landscape" alt="">
+  <div class="sea">   <!-- from far to near -->
+    <i class="wave-1"></i>
+    <i class="wave-2"></i>
+    <i class="coast"></i>
+    <i class="grass"></i>
+    <i class="burst-1"></i>
+    <i class="burst-2"></i>
+    <i class="burst-3"></i>
+    <i class="trawler"></i>
+    <i class="wave-3"></i>
+    <i class="buoy"></i>
+    <i class="wave-4"></i>
+    <i class="wave-5"></i>
+  </div>
+  <div class="life"></div>
+  <div class="sun-on-water"></div>
+  <img class="boat" src="images/boat.svg" alt="">
+  <div class="mist"></div>
+  <div class="mist"></div>
+  <div class="rain"><i></i><i></i></div>
+  <div class="snow"><i></i><i></i><i></i></div>
+</template>
+
+</body>
+</html>

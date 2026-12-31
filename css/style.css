@@ -1,0 +1,1749 @@
+/* NextHalt: layout and components
+
+   Colours such as var(--panel) and var(--text) are set in weather.css,
+   so they change with the weather.
+
+   1. Base            5. Dashboard       9. Itinerary
+   2. Page layout     6. Search         10. Settings
+   3. Header/sidebar  7. Saved trips    11. Pop-ups
+   4. Shared parts    8. Compare        12. Smaller screens */
+
+
+/* ==================== 1. Base ==================== */
+
+*, *::before, *::after {
+  box-sizing: border-box;
+}
+
+/* The four sizes for ordinary text. Only titles and very big numbers have their own size.
+   Anek Latin has rather small lower-case letters, so reading text is 17px instead of 16px. */
+:root {
+  --small: 0.94rem;     /* 15px: labels and notes */
+  --normal: 1.06rem;    /* 17px: everything you read */
+  --strong: 1.25rem;    /* 20px: names, times, key numbers */
+  --heading: 1.4rem;    /* 22px: the title of a panel */
+}
+
+body {
+  margin: 0;
+  font-family: "Anek Latin", system-ui, sans-serif;
+  font-size: var(--normal);
+  line-height: 1.45;
+}
+
+h1, h2, h3, p, ol, ul, dl, dd {
+  margin: 0;
+  padding: 0;
+}
+
+ol, ul {
+  list-style: none;
+}
+
+button, input, select, textarea {
+  font: inherit;
+  color: inherit;
+}
+
+button {
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+:focus-visible {
+  outline: 3px solid var(--accent);
+  outline-offset: 3px;
+}
+
+[hidden] {
+  display: none !important;
+}
+
+/* Hidden on screen, but read out by screen readers */
+.screen-reader-only {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  overflow: hidden;
+  clip-path: inset(50%);
+}
+
+
+/* ==================== 2. Page layout ==================== */
+
+/* --horizon is where the scene ends and the ground begins */
+.app {
+  --horizon: max(600px, 37.5vw);   /* wide windows get a taller scene */
+  --sun-x: min(76%, calc(50% + 375px));   /* left of the temperature, however wide the window is */
+  --on-accent: #1b2330;
+
+  /* Until the first weather arrives: noon on a day from 6 to 6 */
+  --now: 50%;
+  --sunrise: 25%;
+  --sunset: 75%;
+  --sun-height: 1;
+
+  display: flow-root;   /* keeps the header's margin inside, so no gap shows above the scene */
+  position: relative;
+  min-height: 100vh;
+  overflow: clip;
+  color: var(--text);
+  background: linear-gradient(var(--ground), var(--ground-end)) 0 var(--horizon) / 100% 70rem no-repeat var(--ground-end);
+  transition: background-color 0.8s;
+}
+
+.app:not([data-screen="dashboard"]) {
+  --horizon: 352px;
+}
+
+.app[data-screen="compare"] {
+  --horizon: 0px;
+}
+
+.layout {
+  position: relative;
+  z-index: 2;
+  display: grid;
+  grid-template-columns: 100px minmax(0, 1fr);
+  gap: 28px;
+  max-width: 1480px;
+  margin: 0 auto;
+  padding: 0 28px 7rem;
+}
+
+
+/* ==================== 3. Header and sidebar ==================== */
+
+/* .bar is the look shared by the header and the sidebar */
+.bar {
+  border: 1px solid var(--border);
+  background: color-mix(in srgb, var(--panel) 94%, transparent);
+  box-shadow: 0 12px 26px -20px rgb(0 0 0 / 0.7);
+  backdrop-filter: blur(12px);
+  transition: background-color 0.8s, color 0.8s;
+}
+
+.header {
+  position: sticky;
+  top: 12px;
+  z-index: 20;
+  display: flex;
+  align-items: center;
+  gap: 0.75rem;
+  margin: 12px 28px 0;
+  padding: 0.55rem 0.7rem 0.55rem 1.3rem;
+  border-radius: 999px;
+}
+
+.logo {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  padding: 0;
+  font-size: 1.45rem;
+  font-weight: 800;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
+}
+
+.logo svg {
+  width: 38px;
+  height: 22px;
+}
+
+.search {
+  flex: 1;
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  min-width: 0;
+  max-width: 540px;
+  height: 46px;
+  margin: 0 auto;
+  padding: 0 1.1rem;
+  border-radius: 999px;
+  background: var(--inset);
+}
+
+.search:focus-within {
+  box-shadow: 0 0 0 3px var(--accent);
+}
+
+.search input {
+  flex: 1;
+  min-width: 0;
+  height: 100%;
+  border: 0;
+  outline: none;
+  background: none;
+}
+
+.search input::placeholder {
+  color: var(--text-soft);
+  opacity: 1;
+}
+
+.search input::-webkit-search-cancel-button {
+  display: none;
+}
+
+.next-halt {
+  padding: 0.5rem 1.05rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+  color: #ffc65c;
+  background: #131c27;
+}
+
+.text-button {
+  height: 46px;
+  padding: 0 1rem;
+  border-radius: 999px;
+  font-weight: 600;
+  white-space: nowrap;
+}
+
+.sidebar {
+  position: sticky;
+  top: 96px;
+  z-index: 10;
+  align-self: start;
+  display: grid;
+  gap: 4px;
+  margin-top: 22px;
+  padding: 10px;
+  border-radius: 28px;
+}
+
+.sidebar button {
+  display: grid;
+  justify-items: center;
+  gap: 3px;
+  padding: 11px 2px 8px;
+  border-radius: 19px;
+  font-size: var(--small);
+  font-stretch: 90%;   /* slightly narrower letters, so bigger words fit */
+  font-weight: 500;
+  color: var(--text-soft);
+}
+
+.sidebar button:hover {
+  color: var(--text);
+  background: var(--inset);
+}
+
+.sidebar button[aria-current="page"] {
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+
+/* ==================== 4. Shared parts ==================== */
+
+.icon {
+  flex: none;
+  width: 22px;
+  height: 22px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.8;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+.soft {
+  color: var(--text-soft);
+}
+
+/* The very wide, very bold lettering */
+.city-name,
+.screen-title h1,
+.card h2,
+.favourite strong {
+  font-weight: 800;
+  font-stretch: 125%;
+  line-height: 0.88;
+  letter-spacing: -0.045em;
+  overflow-wrap: anywhere;   /* a very long name breaks in two instead of leaving its box */
+}
+
+/* Numbers that stand in a column: every digit gets the same width, so they line up */
+.spend-list b,
+.budget-figures dd,
+.line-across b,
+.stop .cost,
+time {
+  font-variant-numeric: tabular-nums;
+}
+
+/* The first letter of an amount is the currency sign. It comes from another font file than the
+   digits, so the browser can't space the two. It gets a little room by hand. */
+:is(.amount-left, .spend-list b, .budget-figures dd, .line-across b, .stop .cost, .trip footer b)::first-letter {
+  margin-right: 0.06em;
+}
+
+/* ---------- Panels ---------- */
+
+.panel {
+  position: relative;
+  padding: 2rem 2.1rem 2.1rem;
+  border: 1px solid var(--border);
+  border-radius: 24px;
+  background: var(--panel);
+  box-shadow: var(--panel-shadow);
+  transition: background-color 0.8s, color 0.8s;
+}
+
+.panel h2,
+.section-title {
+  font-size: var(--heading);
+  font-weight: 700;
+  font-stretch: 112%;
+  letter-spacing: -0.01em;
+}
+
+.panel-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.3rem 1rem;
+}
+
+.panel-head p {
+  font-size: var(--small);
+}
+
+.panel-head a {
+  color: inherit;
+}
+
+/* ---------- Buttons ---------- */
+
+.button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 48px;
+  padding: 0 1.4rem;
+  border-radius: 999px;
+  font-weight: 700;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.button:hover {
+  background: color-mix(in srgb, var(--accent) 84%, white);
+}
+
+.button.quiet {
+  color: var(--text);
+  background: var(--inset);
+}
+
+.button.danger {
+  color: #ffffff;
+  background: #b3261e;
+}
+
+.round-button {
+  flex: none;
+  display: grid;
+  place-items: center;
+  width: 46px;
+  height: 46px;
+  border-radius: 50%;
+  background: var(--inset);
+}
+
+.pill {
+  min-height: 46px;
+  padding: 0 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+  background: var(--inset);
+}
+
+.pill[aria-pressed="true"] {
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.button, .round-button, .text-button, .pill, .sidebar button {
+  transition: background-color 0.2s, color 0.2s;
+}
+
+.round-button:hover,
+.text-button:hover,
+.button.quiet:hover {
+  background: color-mix(in srgb, var(--text) 16%, transparent);
+}
+
+.buttons {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: flex-end;
+  gap: 0.6rem;
+}
+
+/* ---------- Form fields ---------- */
+
+.field {
+  display: grid;
+  gap: 0.35rem;
+}
+
+.field > span {
+  font-size: var(--small);
+  color: var(--text-soft);
+}
+
+.field input,
+.field textarea,
+select {
+  width: 100%;
+  min-height: 48px;
+  padding: 0 1rem;
+  border: 0;
+  border-radius: 14px;
+  background-color: var(--inset);
+}
+
+.field textarea {
+  padding: 0.75rem 1rem;
+  resize: vertical;
+}
+
+/* Two small triangles draw the arrow on every dropdown */
+select {
+  width: auto;
+  padding-right: 2.6rem;
+  appearance: none;
+  background-image:
+    linear-gradient(45deg, transparent 50%, currentColor 50%),
+    linear-gradient(-45deg, transparent 50%, currentColor 50%);
+  background-position: right 21px center, right 15px center;
+  background-size: 6px 6px;
+  background-repeat: no-repeat;
+}
+
+.field select {
+  width: 100%;
+}
+
+option {
+  color: #10263f;
+  background: #ffffff;
+}
+
+/* ---------- Messages ---------- */
+
+.message {
+  display: flex;
+  align-items: flex-start;
+  gap: 0.5rem;
+  padding: 0.45rem 0.8rem;
+  border-radius: 12px;
+  font-weight: 500;
+  color: #7a3e00;
+  background: #ffecc9;
+}
+
+/* ---------- Title at the top of each screen ---------- */
+
+.screen-title {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: end;
+  align-items: center;
+  gap: 0.9rem 2rem;
+  min-height: calc(var(--horizon) - 50px);
+  padding: 1.8rem 0 138px;
+}
+
+.screen-title h1 {
+  grid-column: 1 / -1;
+  font-size: clamp(2.5rem, 6.2vw, 5.4rem);
+  color: var(--on-sky);
+}
+
+.screen-title p {
+  justify-self: start;
+  padding: 0.3rem 0.9rem;
+  border-radius: 999px;
+  color: var(--on-chip);
+  background: var(--chip);
+}
+
+/* ---------- Picture cards: a small scene with text on top ---------- */
+
+.card {
+  --sun-x: 78%;
+  position: relative;
+  isolation: isolate;
+  overflow: clip;
+  display: flex;
+  flex-direction: column;
+  border-radius: 26px;
+  color: var(--on-sky);
+}
+
+/* The lower part of a card is a normal panel colour */
+.card footer,
+.card dl {
+  margin-top: auto;
+  border-radius: 20px;
+  color: var(--text);
+  background: var(--panel);
+}
+
+
+/* ==================== 5. Dashboard ==================== */
+
+.hero {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-content: start;
+  gap: 1rem 2rem;
+  min-height: calc(var(--horizon) - 72px);
+  padding-top: 3.4rem;
+  color: var(--on-sky);
+}
+
+/* Long names get smaller lettering: the space available divided by the number of letters */
+.city-name {
+  --space: calc(min(100vw, 1480px) - 31rem);
+  margin-left: -0.05em;
+  font-size: min(13rem, calc(var(--space) / (var(--letters) * 0.68)));
+  white-space: nowrap;
+}
+
+.city-region {
+  margin-top: 1rem;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-top: 1.4rem;
+}
+
+.facts li {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  padding: 0.5rem 1rem;
+  border-radius: 999px;
+  color: var(--on-chip);
+  background: var(--chip);
+}
+
+.hero-weather {
+  text-align: right;
+  font-size: 1.5rem;
+  font-weight: 600;
+}
+
+.hero-weather .temperature {
+  font-size: 7.4rem;
+  font-weight: 300;
+  line-height: 0.86;
+  letter-spacing: -0.05em;
+}
+
+.hero-weather div p {
+  margin-top: 0.6rem;
+}
+
+.day-marks {
+  position: absolute;
+  top: var(--horizon);
+  left: 0;
+  right: 0;
+  z-index: 2;
+  font-size: var(--small);
+}
+
+.app:not([data-screen="dashboard"]) .day-marks {
+  display: none;
+}
+
+.day-marks p {
+  position: absolute;
+  top: 14px;
+  translate: -50% 0;
+  padding: 0.2rem 0.8rem;
+  border-radius: 999px;
+  white-space: nowrap;
+  background: var(--panel);
+}
+
+/* Each label stays in its own half of the page, so they never overlap or run off the edge */
+.day-marks p:first-child { left: clamp(60px, var(--sunrise), 50% - 60px); }
+.day-marks p:last-child { left: clamp(50% + 60px, var(--sunset), 100% - 60px); }
+
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(12, minmax(0, 1fr));
+  gap: 40px;
+  padding-top: 124px;
+}
+
+.wide { grid-column: span 7; }
+.narrow { grid-column: span 5; }
+
+/* ---------- Seven-day forecast ---------- */
+
+.forecast {
+  display: flex;
+  flex-direction: column;
+}
+
+.week {
+  flex: 1;
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  grid-template-rows: auto auto auto 1fr auto;
+  gap: 0 12px;
+  margin-top: 1.5rem;
+}
+
+/* subgrid: all seven days share the same five rows. So a long label makes its row taller
+   for every day, and all bars keep the same scale. */
+.day {
+  display: grid;
+  grid-row: span 5;
+  grid-template-rows: subgrid;
+  justify-items: center;
+  gap: 0.3rem;
+  padding: 0.9rem 0.3rem 0.8rem;
+  border-radius: 20px;
+  text-align: center;
+  color: var(--on-day);
+  background: var(--day);
+}
+
+/* While the weather loads, or when it could not be loaded */
+.week .loading {
+  grid-row: span 5;
+  height: auto;
+  min-height: 296px;
+  padding: 0;
+  border: 0;
+  border-radius: 20px;
+  background: var(--inset);
+}
+
+.week:has(.notice) {
+  display: block;
+}
+
+.week .notice {
+  border: 0;
+  background: var(--inset);
+  box-shadow: none;
+}
+
+#refresh-button:disabled .icon {
+  animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+  to { rotate: 360deg; }
+}
+
+.day > .icon {
+  width: 28px;
+  height: 28px;
+}
+
+.day-label {
+  display: grid;
+  place-items: center;
+  min-height: 2.3em;
+  font-size: var(--small);
+  font-stretch: 90%;
+  line-height: 1.15;
+}
+
+/* The full bar covers the whole week's range. clip-path shows only this day's part of it. */
+.range {
+  position: relative;
+  width: 100%;
+  min-height: 118px;
+  margin: 1.7rem 0 1.6rem;
+}
+
+.range i {
+  position: absolute;
+  inset: 0;
+  width: 12px;
+  margin: 0 auto;
+  background: #ffb52e;
+  clip-path: inset(calc(100% - var(--high)) 0 var(--low) 0 round 9px);
+}
+
+.day:is([data-weather="snow"], [data-weather="fog"]) .range i {
+  background: #d98200;
+}
+
+.range .high,
+.range .low {
+  position: absolute;
+  left: 0;
+  right: 0;
+  line-height: 1;
+}
+
+.range .high {
+  bottom: calc(var(--high) + 7px);
+  font-size: var(--strong);
+  font-weight: 700;
+}
+
+.range .low {
+  top: calc(100% - var(--low) + 7px);
+  font-weight: 500;
+}
+
+.day-rain {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  font-size: var(--small);
+}
+
+.day-rain .icon {
+  width: 15px;
+  height: 15px;
+}
+
+/* ---------- Budget (also used on the itinerary screen) ---------- */
+
+/* 1cqi is 1% of the width of this panel, so the amount always fits on one line */
+.budget {
+  container-type: inline-size;
+}
+
+.amount-left {
+  margin: 0.9rem 0 1.1rem;
+  font-size: min(3.9rem, 13.5cqi);
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.spend-bar {
+  display: flex;
+  gap: 3px;
+  height: 14px;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--inset);
+}
+
+.spend-bar i {
+  background: var(--colour);
+}
+
+.spend-list {
+  display: grid;
+  gap: 0.75rem;
+  margin-top: 1.6rem;
+}
+
+.spend-list li {
+  display: grid;
+  grid-template-columns: 14px 1fr auto;
+  align-items: center;
+  gap: 0.7rem;
+}
+
+.spend-list b {
+  font-weight: 600;
+}
+
+.spend-list i,
+.category i {
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: var(--colour);
+}
+
+.budget-figures {
+  display: grid;
+  grid-template-columns: repeat(3, auto);
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+  margin-top: 1.7rem;
+  padding-top: 1.4rem;
+  border-top: 1px solid var(--border);
+}
+
+/* The last figure ends at the right edge, like the amounts above it */
+.budget-figures div:last-child {
+  text-align: right;
+}
+
+.budget-figures dt {
+  font-size: var(--small);
+  color: var(--text-soft);
+}
+
+.budget-figures dd {
+  font-size: var(--strong);
+  font-weight: 600;
+}
+
+/* ---------- Next day, drawn left to right ---------- */
+
+.next-day {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 1.4rem;
+}
+
+.line-across {
+  display: grid;
+  grid-template-columns: repeat(4, minmax(0, 1fr));
+}
+
+.line-across li {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  padding-right: 0.8rem;
+}
+
+.line-across time {
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.2;
+}
+
+/* Four stops next to each other: slightly narrower letters keep most names on one line */
+.line-across h3,
+.line-across p {
+  font-stretch: 90%;
+}
+
+.line-across h3 {
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.line-across p {
+  margin-bottom: 0.5rem;
+}
+
+/* auto pushes the cost to the bottom, so all costs line up even when a name needs two lines */
+.line-across b {
+  margin-top: auto;
+  font-weight: 600;
+}
+
+.stop-dot {
+  position: relative;
+  z-index: 1;
+  display: block;
+  width: 26px;
+  height: 26px;
+  margin: 0.8rem 0 0.9rem;
+  border: 7px solid var(--colour);
+  border-radius: 50%;
+  background: #ffffff;
+}
+
+/* The line to the next stop: half this stop's colour, half the next one's */
+.line-across li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: calc(1.5rem + 0.8rem + 9px);   /* time + space below it + 9px: the middle of the dot */
+  left: 13px;
+  right: -13px;
+  height: 8px;
+  background: linear-gradient(90deg, var(--colour) 50%, var(--next) 50%);
+}
+
+/* ---------- Currency converter ---------- */
+
+.converter {
+  --panel: var(--feature);
+  --inset: rgb(0 0 0 / 0.2);
+  --border: transparent;
+  color: #ffffff;
+}
+
+.money-boxes {
+  position: relative;
+  display: grid;
+  gap: 12px;
+  margin: 1.5rem 0 1.6rem;
+}
+
+.money {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.2rem 1rem;
+  padding: 0.95rem 1.1rem;
+  border-radius: 18px;
+  background: var(--inset);
+}
+
+.money label {
+  grid-column: 1 / -1;
+  font-size: var(--small);
+}
+
+.money input,
+.money output {
+  width: 100%;
+  padding: 0;
+  border: 0;
+  font-size: 2.3rem;
+  font-weight: 700;
+  font-stretch: 108%;
+  line-height: 1.1;
+  letter-spacing: -0.01em;
+  background: none;
+}
+
+.money select {
+  min-width: 118px;
+  min-height: 44px;
+  border-radius: 999px;
+  font-weight: 700;
+}
+
+.swap-button {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  translate: -50% -50%;
+  color: var(--on-accent);
+  background: var(--accent);
+  box-shadow: 0 0 0 6px var(--feature);
+}
+
+.converter .panel-head {
+  align-items: center;
+}
+
+
+/* ==================== 6. Search ==================== */
+
+.results {
+  display: grid;
+  gap: 20px;
+}
+
+.result {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  gap: 0.6rem 1.2rem;
+  padding: 1.1rem 1.1rem 1.1rem 1.6rem;
+}
+
+.result h2 {
+  font-size: min(2rem, 7.2vw);   /* long names still fit on a phone */
+  font-weight: 800;
+  font-stretch: 118%;
+  line-height: 1.05;
+  letter-spacing: -0.03em;
+}
+
+/* While loading: two grey lines where the name and the country will be */
+.loading {
+  height: 106px;
+  background:
+    linear-gradient(var(--inset) 0 0) 1.6rem 1.5rem / 11rem 1.7rem no-repeat,
+    linear-gradient(var(--inset) 0 0) 1.6rem 4.1rem / 18rem 1rem no-repeat,
+    var(--panel);
+  animation: loading 0.8s ease-in-out infinite alternate;
+}
+
+@keyframes loading {
+  to { opacity: 0.55; }
+}
+
+/* Nothing found, or something went wrong */
+.notice {
+  display: grid;
+  justify-items: start;
+  gap: 0.6rem;
+}
+
+.notice .button {
+  margin-top: 0.6rem;
+}
+
+.section-title {
+  margin-top: 2.6rem;
+  text-shadow: 0 0 6px var(--ground-end), 0 0 18px var(--ground-end);   /* it stands on the ground picture, without a panel */
+}
+
+.favourites {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 28px;
+  margin-top: 1.2rem;
+}
+
+.favourite {
+  gap: 0.6rem;
+  min-height: 158px;
+  padding: 1.3rem 1.3rem;
+  text-align: left;
+  font-size: var(--strong);
+  font-weight: 700;
+}
+
+.favourite strong {
+  font-size: 1.9rem;
+}
+
+
+/* ==================== 7. Saved trips ==================== */
+
+.trip-list {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(310px, 1fr));
+  gap: 36px;
+}
+
+.trip {
+  min-height: 420px;
+  padding: 1.5rem;
+}
+
+.trip h2 {
+  font-size: 2.4rem;
+  line-height: 0.95;
+}
+
+.trip > p {
+  margin-top: 0.8rem;
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.35;
+}
+
+.trip footer {
+  padding: 1rem 1.1rem;
+}
+
+.trip .buttons {
+  flex-wrap: nowrap;
+}
+
+.trip .button {
+  flex: 1;
+  min-height: 46px;
+}
+
+.meter {
+  height: 10px;
+  margin: 0.55rem 0 0.9rem;
+  border-radius: 999px;
+  overflow: hidden;
+  background: var(--inset);
+}
+
+.meter i {
+  display: block;
+  height: 100%;
+  background: var(--accent);
+}
+
+.new-trip {
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 1rem;
+  min-height: 420px;
+  font-size: var(--heading);
+  font-weight: 700;
+}
+
+.new-trip .round-button {
+  width: 76px;
+  height: 76px;
+  color: var(--on-accent);
+  background: var(--accent);
+}
+
+.new-trip .icon {
+  width: 34px;
+  height: 34px;
+}
+
+
+/* ==================== 8. Compare ==================== */
+
+.compare-cards {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 32px;
+  padding-top: 22px;
+}
+
+.compare-cards .card {
+  min-height: 680px;
+  padding: 2rem 2rem 1.5rem;
+}
+
+.compare-cards h2 {
+  font-size: clamp(3rem, 7.4vw, 6.8rem);
+}
+
+.compare-cards .temperature {
+  margin-top: 1.2rem;
+  font-size: 4.6rem;
+  font-weight: 300;
+  line-height: 1;
+  letter-spacing: -0.05em;
+}
+
+.compare-cards .condition {
+  font-size: var(--heading);
+  font-weight: 700;
+}
+
+.compare-cards dl {
+  padding: 0.5rem 1.3rem;
+}
+
+.compare-cards dl div {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: 0 1rem;
+  padding: 0.6rem 0;
+}
+
+.compare-cards dl div + div {
+  border-top: 1px solid var(--border);
+}
+
+.compare-cards dt {
+  color: var(--text-soft);
+}
+
+.compare-cards dd {
+  font-weight: 700;
+}
+
+
+/* ==================== 9. Itinerary ==================== */
+
+.itinerary-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 390px;
+  align-items: start;
+  gap: 40px;
+}
+
+.filters {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.6rem;
+  margin-bottom: 1.6rem;
+}
+
+.filters select {
+  min-height: 46px;
+  padding-left: 1.2rem;
+  border-radius: 999px;
+  font-weight: 600;
+}
+
+/* The same line, drawn top to bottom: times, dot, card */
+.line-down {
+  margin-top: 1rem;
+}
+
+.line-down li {
+  position: relative;
+  display: grid;
+  grid-template-columns: 4.2rem 26px minmax(0, 1fr);
+  gap: 1.1rem;
+  padding-bottom: 14px;
+}
+
+.line-down .stop-dot {
+  margin: 1.05rem 0 0;
+}
+
+.line-down li:not(:last-child)::before {
+  content: "";
+  position: absolute;
+  top: 30px;
+  bottom: -30px;
+  left: calc(4.2rem + 1.1rem + 9px);
+  width: 8px;
+  background: linear-gradient(var(--colour) 50%, var(--next) 50%);
+}
+
+.times {
+  padding-top: 1rem;
+  text-align: right;
+}
+
+.times time {
+  display: block;
+  color: var(--text-soft);
+}
+
+.times time:first-child {
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.2;
+  color: var(--text);
+}
+
+.stop {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 0.15rem 1rem;
+  padding: 1rem 1rem 1rem 1.25rem;
+  border-radius: 18px;
+  background: var(--inset);
+}
+
+.stop h3,
+.stop .cost {
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.stop .cost {
+  font-weight: 600;
+  text-align: right;
+}
+
+.category {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.stop .buttons {
+  grid-row: 2 / 4;
+  grid-column: 2;
+  align-self: end;
+  flex-wrap: nowrap;
+}
+
+.stop .message {
+  grid-column: 1 / -1;
+  justify-self: start;
+  margin-top: 0.6rem;
+}
+
+
+/* ==================== 10. Settings ==================== */
+
+.settings-panel {
+  max-width: 880px;
+  padding-block: 0.8rem;
+}
+
+.setting {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.8rem 2rem;
+  padding: 1.3rem 0;
+}
+
+.setting + .setting {
+  border-top: 1px solid var(--border);
+}
+
+.setting h2 {
+  font-size: var(--strong);
+}
+
+.setting select {
+  min-width: 170px;
+}
+
+.credits {
+  display: inline-block;
+  margin-top: 1.6rem;
+  padding: 0.4rem 1rem;
+  border-radius: 999px;
+  background: var(--panel);
+}
+
+.credits a {
+  color: inherit;
+}
+
+
+/* ==================== 11. Pop-ups ==================== */
+
+dialog {
+  width: min(620px, calc(100vw - 24px));
+  max-height: calc(100dvh - 24px);
+  overflow: auto;
+  scrollbar-width: thin;
+  color: var(--text);
+}
+
+dialog::backdrop {
+  background: rgb(10 20 34 / 0.62);
+}
+
+dialog[open] {
+  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+@keyframes rise {
+  from { opacity: 0; transform: translateY(22px); }
+}
+
+.form {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 1rem;
+  margin-top: 1.2rem;
+}
+
+.full { grid-column: 1 / -1; }
+.half { grid-column: span 3; }
+.third { grid-column: span 2; }
+
+
+/* ==================== 12. Smaller screens ==================== */
+
+.phone-only {
+  display: none;
+}
+
+@media (max-width: 1180px) {
+  .text-button {
+    display: none;   /* the sidebar has the same links */
+  }
+
+  .wide,
+  .narrow {
+    grid-column: 1 / -1;
+  }
+
+  .itinerary-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+
+@media (max-width: 760px) {
+  .app {
+    --horizon: 640px;
+    --sun-x: 84%;
+  }
+
+  .app:not([data-screen="dashboard"], [data-screen="compare"]) {
+    --horizon: 350px;
+  }
+
+  .phone-only {
+    display: block;
+    width: max-content;
+    margin-top: 1rem;
+  }
+
+  .layout {
+    display: block;
+    padding: 0 16px 7.5rem;
+  }
+
+  .panel {
+    padding: 1.5rem 1.2rem 1.6rem;
+  }
+
+  /* Header: one short row */
+  .header {
+    gap: 0.45rem;
+    margin: 8px 10px 0;
+    padding: 0.45rem 0.5rem 0.45rem 0.9rem;
+  }
+
+  .logo span,
+  .header .next-halt {
+    display: none;
+  }
+
+  .search {
+    gap: 0.45rem;
+    padding: 0 0.75rem;
+  }
+
+  /* Sidebar: a bar along the bottom */
+  .sidebar {
+    position: fixed;
+    inset: auto 10px 10px;
+    z-index: 30;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 0;
+    margin: 0;
+    padding: 6px;
+    border-radius: 26px;
+  }
+
+  .sidebar button {
+    padding: 8px 0 6px;
+    border-radius: 20px;
+    font-size: 0.88rem;
+    font-stretch: 78%;
+  }
+
+  /* Screen titles */
+  .screen-title {
+    gap: 0.7rem;
+    min-height: calc(var(--horizon) - 104px);
+    padding-top: 0.8rem;
+  }
+
+  .screen-title .button {
+    min-height: 44px;
+  }
+
+  /* Dashboard: name, place, temperature, then the facts */
+  .hero {
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0;
+    min-height: calc(var(--horizon) - 128px);
+    padding-top: 1.2rem;
+  }
+
+  .hero-place {
+    display: contents;
+  }
+
+  .city-name {
+    --space: calc(100vw - 32px);
+    font-size: min(6.6rem, calc(var(--space) / (var(--letters) * 0.68)));
+  }
+
+  .city-region {
+    order: 1;
+    margin: 0.6rem 0 0.9rem;
+  }
+
+  .hero-weather {
+    order: 2;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    text-align: left;
+    line-height: 1.2;
+  }
+
+  .hero-weather .temperature {
+    font-size: 4.6rem;
+  }
+
+  .hero-weather div p {
+    margin: 0;
+  }
+
+  .facts {
+    order: 3;
+    margin-top: 1.1rem;
+    font-size: var(--small);
+  }
+
+  .tiles {
+    gap: 28px;
+    padding-top: 88px;
+  }
+
+  /* Forecast: scrolls sideways */
+  .week {
+    grid-template-columns: repeat(7, 104px);
+    margin-inline: -1.2rem;
+    padding-inline: 1.2rem;
+    overflow-x: auto;
+    scroll-snap-type: x proximity;
+    scrollbar-width: none;
+  }
+
+  .day {
+    scroll-snap-align: center;
+  }
+
+  /* Next day: the line runs down instead of across */
+  .line-across {
+    grid-template-columns: 1fr;
+  }
+
+  .line-across li {
+    display: grid;
+    grid-template-columns: 3.4rem 26px minmax(0, 1fr);
+    column-gap: 0.9rem;
+    padding: 0 0 1.4rem;
+  }
+
+  .line-across time,
+  .line-across .stop-dot {
+    grid-row: 1 / 4;
+    margin: 0;
+  }
+
+  .line-across h3,
+  .line-across p,
+  .line-across b {
+    grid-column: 3;
+    margin: 0;
+  }
+
+  /* As tall as the dot, so time, dot and name stand on one line */
+  .line-across time,
+  .line-across h3 {
+    line-height: 26px;
+  }
+
+  .line-across li:not(:last-child)::before {
+    top: 13px;
+    left: calc(3.4rem + 0.9rem + 9px);
+    right: auto;
+    width: 8px;
+    height: 100%;
+    background: linear-gradient(var(--colour) 50%, var(--next) 50%);
+  }
+
+  .money input,
+  .money output {
+    font-size: 1.9rem;
+  }
+
+  /* Itinerary: times move above each card */
+  .line-down li {
+    grid-template-columns: 26px minmax(0, 1fr);
+    gap: 0.35rem 0.85rem;
+    padding-bottom: 1.5rem;
+  }
+
+  .line-down .times {
+    grid-area: 1 / 2;
+    display: flex;
+    align-items: baseline;
+    gap: 0.35rem;
+    padding: 0;
+  }
+
+  .times time + time::before {
+    content: "to ";
+  }
+
+  .line-down .stop-dot {
+    grid-area: 1 / 1;
+    margin: 0;
+  }
+
+  .line-down .stop {
+    grid-column: 2;
+    padding: 0.9rem 0.9rem 0.9rem 1.05rem;
+  }
+
+  .line-down li:not(:last-child)::before {
+    top: 12px;
+    bottom: -14px;
+    left: 9px;
+  }
+
+  /* Search, trips and compare */
+  .result {
+    grid-template-columns: minmax(0, 1fr);
+    padding: 1.2rem;
+  }
+
+  .result .buttons {
+    justify-content: flex-start;
+  }
+
+  .favourites {
+    grid-template-columns: 1fr;
+  }
+
+  .compare-cards {
+    gap: 8px;
+    padding-top: 14px;
+  }
+
+  .compare-cards .card {
+    --sun-x: 90%;
+    min-height: 620px;
+    padding: 1.2rem 0.7rem 0.7rem;
+    border-radius: 22px;
+  }
+
+  /* The white box is taller here, so the scene is shorter */
+  .compare-cards .scene {
+    --sun-bottom: 70%;
+    height: 42%;
+  }
+
+  .compare-cards h2 {
+    font-size: 2.35rem;
+  }
+
+  .compare-cards .temperature {
+    font-size: 3.2rem;
+  }
+
+  .compare-cards .condition {
+    font-size: var(--strong);
+  }
+
+  .compare-cards dl {
+    padding: 0.3rem 0.8rem;
+  }
+
+  .compare-cards dl div {
+    display: block;
+  }
+
+  /* Pop-ups: one field per row, but start and end times stay side by side */
+  .half,
+  .third {
+    grid-column: 1 / -1;
+  }
+
+  .third.time {
+    grid-column: span 3;
+  }
+}
+
+
+/* ==================== 13. Footer: the last halt ==================== */
+
+/* Below the tiles stand a sign, a departure board and a clock. The space under them is the platform
+   in the picture, which grows with the window (see --unit in scenery.css). */
+.layout {
+  min-height: calc(100vh - 78px);   /* on a very tall window the platform still ends at the bottom */
+  grid-template-rows: 1fr auto;
+  padding-bottom: calc(84 * var(--unit));
+}
+
+.sidebar {
+  grid-row: 1 / 3;   /* it stays beside the footer too */
+}
+
+.halt {
+  --post: 54px;
+  grid-column: 2;
+  display: flex;
+  align-items: flex-end;
+  justify-content: space-between;
+  gap: 40px;
+  margin-top: 84px;
+}
+
+.halt .panel {
+  margin-bottom: var(--post);
+}
+
+.halt-sign {
+  flex: 0 1 410px;
+}
+
+.halt-sign h2 {
+  display: flex;
+  align-items: center;
+  gap: 0.7rem;
+  font-size: 1.9rem;
+  font-weight: 800;
+  font-stretch: 122%;
+  letter-spacing: -0.03em;
+}
+
+.halt-sign h2 svg {
+  width: 48px;
+  height: 28px;
+}
+
+.halt-sign p {
+  margin-top: 0.7rem;
+}
+
+.halt-sign a {
+  color: inherit;
+}
+
+.halt-board {
+  flex: 0 1 460px;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 0 2rem;
+}
+
+.halt-board h2 {
+  grid-column: 1 / -1;
+  margin-bottom: 0.5rem;
+}
+
+.halt-board button {
+  padding: 0.55rem 0;
+  border-top: 1px solid var(--border);
+  text-align: left;
+  font-weight: 600;
+}
+
+.halt-board button:hover {
+  text-decoration: underline;
+}
+
+.halt-clock {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  gap: 10px;
+  padding-bottom: 110px;
+}
+
+.halt-clock .next-halt {
+  position: relative;
+}
+
+@media (max-width: 1180px) {
+  .halt-board {
+    display: none;   /* the sidebar has the same links */
+  }
+}
+
+/* Phones: the clock stands on top of the sign, and the platform ends above the menu bar */
+@media (max-width: 760px) {
+  .layout {
+    padding-bottom: calc(84px + 84px);
+  }
+
+  .halt {
+    --post: 104px;   /* long posts, so the companion on the suitcase fits below the sign */
+    flex-direction: column-reverse;
+    align-items: stretch;
+    gap: 0;
+  }
+
+  .halt-sign {
+    flex: none;
+  }
+
+  .halt-clock {
+    padding-bottom: 26px;
+  }
+}

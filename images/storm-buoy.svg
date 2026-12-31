@@ -1,0 +1,17 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 60 100">
+  <defs><radialGradient id="lamp" gradientUnits="userSpaceOnUse" cx="30" cy="23.5" r="26"><stop offset="0" stop-color="#ffe2a0" stop-opacity="0.55"/><stop offset="0.3" stop-color="#ffcf74" stop-opacity="0.2"/><stop offset="1" stop-color="#ffc860" stop-opacity="0"/></radialGradient></defs>
+  <!-- Buoy: lamp, iron frame, float, white water -->
+<path fill="url(#lamp)" d="M4 -8H56V46H4z"/>
+<path fill="none" stroke="#5f2720" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" d="M18 76L25.500 30M42 76L34.500 30M30 76V30M19.800 65H40.200M21.800 53H38.200M19.800 65L38.200 53M40.200 65L21.800 53M23.500 42H36.500"/>
+<path fill="none" stroke="#b04a38" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round" d="M18 76L25.500 30M42 76L34.500 30M30 76V30M19.800 65H40.200M21.800 53H38.200M19.800 65L38.200 53M40.200 65L21.800 53M23.500 42H36.500"/>
+<path fill="#cdd5d3" d="M22.300 50L24.400 38H35.600L37.700 50z"/>
+<path fill="#8b9a9b" d="M31.500 50V38H35.600L37.700 50z"/>
+<path fill="#1c262a" d="M25.500 30.500V28H34.500V30.500zM26 19.500L30 15L34 19.500zM26.300 28V19.500h1V28zM32.700 28V19.500h1V28z"/>
+<path fill="#ffd98c" d="M27.300 19.500h5.400V28h-5.400z"/>
+<path fill="#fff3cf" d="M28.700 20.500h2.200v6.500h-2.200z"/>
+<path fill="#8a3227" d="M10 79Q10 74 30 74T50 79L46.500 92Q30 97 13.500 92z"/>
+<path fill="#b5503d" d="M10 79Q10 74 30 74T50 79Q46 83.500 30 83.500T10 79z"/>
+<path fill="#5e231c" d="M34 83.400Q46 83 50 79L46.500 92Q41 94 35 94.700z"/>
+<path fill="none" stroke="#d98a74" stroke-width="0.9" stroke-linecap="round" stroke-linejoin="round" d="M10.500 79.500Q14 83.300 30 83.300"/>
+<g transform="scale(0.2)"><path fill="#93a9ae" d="M108 422l-1 6-5 4-16 2 20 5-9 9-11 3-10-6h-8l-10-4-12 4-4 4-6-1-5 3 5 2 17-3 11 6-17 3-27-4-19 1 13 2 2 4-3 5 12 8 8 3-2 3-16 2 16 2 5-4 9-3 2-4 11 4 4 5-1 6 8 8 1-8-1-5 11-9 11-1 3 4-5 5v6l8 8 4-2-4-2-3-4 3-7 29-4 9-4 2 4-4 5 2 2 7-1 2-6 8-4h5l5 4-2 5 3 1 5-3 17-3 5 2 11-4 4 2 5 11-5 5 2 3h11v-8l22-9 3 3-7 6 9 8h6l5-2-11-4-2-2 2-2 11 1 25-4-1-6 4-4 7-1-5-6 6-5 3-8-6-3-22-5-16 3-6-2-11 2-27-2-5-2 14-5-1-6 3-5-11 2-6 6-5 1-4-4v-5l-2-5-5 5-22-7-6 5-5 1-6 4-16-1-5 8-6 3-10-2 4-6zm-50 6-9 6 4 1 5-6 11 2 1-2zm176 5-11 6 6 3 5-2 9-6zm-87 7 10-6 17 2 3 3-3 3-6 3-16-3zm132 16 10-5 5 5-5 3zm-185 17 8-2 10 2-4 2zm75 0 10-4 7 4-1 4zm-122 21h-3l3 3h6l4-2z"/><path fill="#e9f0ee" d="M108 438l-11 7-11 3-22-5-5 2 11 6-17 4h-33l-1 7 6 4 22-1 6 4h11l5 2 10-4-1-11 8-2 2 2-6 6 4 3 22-2 11 5h5l11-6 11 5-1-5-10-1-4-5 15-6 2 1-1 5 5 4 11 4 11-2h5l9 5 2 5 6-5h11l5 4 11-2 6 4 5-4 11 1 6-3-2-5 2-5 4-1-4-1-6-10-5 1-6 4-11-4-5 1-11-4h-11l-3 2 3 2 11 2 5-3 2 5-24 3-7-3-3-6 3-5-4-2-16 7-6-1-2-4-3-2-6 4h-5l-17-5-5 2v6l10 6-5 2-17-8 6-5zm120 18 6 2 2 4-2 3h-11l-2-3zm50 4-5 5-6 1v2l8-1 3-2z"/></g>
+</svg>

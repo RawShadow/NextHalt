@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="580 400 140 125" width="140" height="125">
+  <style>
+    .tail { transform-origin: 9px -3px; animation: tail 2.8s ease-in-out infinite alternate; }
+    @keyframes tail { from { transform: rotate(-14deg); } to { transform: rotate(20deg); } }
+    .eyes { transform-origin: 0 -26px; animation: blink 5.5s infinite; }
+    @keyframes blink { 0%, 94%, 100% { transform: none; } 97% { transform: scaleY(.1); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <!-- The cat that keeps watch -->
+  <g transform="translate(640 517)"><g transform="translate(-3 -34)"><path class="tail" fill="none" stroke="#5d73a6" stroke-width="4.4" stroke-linecap="round" d="M9-3q13 4 12-9"/><path fill="#5d73a6" d="M-9 0C-12-8-8-15-5-19-8-22-8-27-6-30V-37l4 5H3l4-5v7C9-27 9-22 6-19 10-14 13-7 10 0z"/><path fill="#3a4c7c" d="M10 0C13-7 10-14 6-19c3-3 3-8 1-11v-7l-4 5q1 8-1 13 5 10 2 19z"/><path fill="#a9c0ee" d="M-9 0C-12-8-8-15-5-19-8-22-8-27-6-30V-37l1.8 2v6q-2 5 1 10-5 8-3 19z"/><path fill="#14203c" d="M0-23.5h2l-1 1.4z"/><path class="eyes" fill="#14203c" d="M-3.3-26a1.3 1.7 0 1 0 2.6 0a1.3 1.7 0 1 0 -2.6 0M2.3-26a1.3 1.7 0 1 0 2.6 0a1.3 1.7 0 1 0 -2.6 0"/></g></g>
+</svg>

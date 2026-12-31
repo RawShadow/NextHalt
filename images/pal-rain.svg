@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="580 400 140 125" width="140" height="125">
+  <style>
+    .rock { transform-origin: 650px 517px; animation: rock 3.4s ease-in-out infinite alternate; }
+    @keyframes rock { from { transform: rotate(-1.6deg); } to { transform: rotate(1.8deg); } }
+    .drop { animation: drop 1.7s ease-in var(--d) infinite; }
+    @keyframes drop { 0% { opacity: 0; } 20% { opacity: .9; } 90% { opacity: .9; } 100% { opacity: 0; transform: translateY(44px); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <!-- The umbrella rocks in the wind, and drops fall from its edge -->
+  <g class="rock"><g transform="translate(636 517)"><g transform="translate(6 0)"><g transform="rotate(-9)"><path stroke="#2a1d1a" stroke-width="2.6" stroke-linecap="round" fill="none" d="M4-92V-6q0 6 6 6t6-6"/><path fill="#b8452f" d="M-52-46Q-46-90 4-92 54-90 60-46q-8-7-18.5 0-9-7-18.5 0-9-7-19 0-9-7-18.5 0-9-7-18.5 0-9-7-19 0z"/><path fill="#7d2a20" opacity=".75" d="M4-92Q54-90 60-46q-8-7-18.5 0Q38-80 4-92zM4-92Q-14-76-14.5-46q9-7 18.5 0 9-7 18.5 0Q22-76 4-92z"/><path fill="none" stroke="#f0a88f" stroke-width="2" stroke-linecap="round" opacity=".7" d="M-42-62Q-32-82-12-87"/><path stroke="#2a1d1a" stroke-width="2.6" d="M4-92v-6"/></g><path stroke="#dfeaef" stroke-width="1.2" opacity=".8" fill="none" d="M-34-82l-4-5M-28-86l1-6M8-103l-4-6M14-102l3-6M46-84l4-5M54-74l6-3"/></g></g></g><circle class="drop" cx="584" cy="478" r="1.7" fill="#dfeaef" style="--d:-0s"/><circle class="drop" cx="611" cy="474" r="1.7" fill="#dfeaef" style="--d:-0.7s"/><circle class="drop" cx="640" cy="470" r="1.7" fill="#dfeaef" style="--d:-1.3s"/><circle class="drop" cx="668" cy="467" r="1.7" fill="#dfeaef" style="--d:-0.4s"/><circle class="drop" cx="697" cy="462" r="1.7" fill="#dfeaef" style="--d:-1s"/>
+</svg>

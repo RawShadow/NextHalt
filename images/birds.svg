@@ -1,0 +1,8 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 190 90">
+  <style>
+    path { transform-box: fill-box; transform-origin: 50% 60%; animation: flap 0.36s ease-in-out var(--d) infinite alternate; }
+    @keyframes flap { to { transform: scaleY(-0.45); } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } .shade { display: none; } }
+  </style>
+  <g fill="none" stroke="#12305c" stroke-width="3" stroke-linecap="round"><path style="--d:0s" d="M78 40q14-18 26 0q12-18 26 0"/><path style="--d:-.12s" d="M36 58q12-15 22 0q10-15 22 0"/><path style="--d:-.2s" d="M128 60q12-15 22 0q10-15 22 0"/><path style="--d:-.07s" d="M4 76q10-13 19 0q9-13 19 0"/><path style="--d:-.28s" d="M150 24q9-11 16 0q7-11 16 0"/></g>
+</svg>

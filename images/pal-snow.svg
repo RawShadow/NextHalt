@@ -1,0 +1,10 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="580 400 140 125" width="140" height="125">
+  <style>
+    .arm { transform-origin: 12px -42px; animation: wave 6s ease-in-out infinite; }
+    @keyframes wave { 0%, 42%, 100% { transform: none; } 50%, 62%, 74% { transform: rotate(-46deg); } 56%, 68% { transform: rotate(-18deg); } 84% { transform: none; } }
+    @media (prefers-reduced-motion: reduce) { * { animation: none !important; } }
+  </style>
+  <defs><radialGradient id="ball" cx=".38" cy=".3" r=".8"><stop offset="0" stop-color="#ffffff"/><stop offset="0.6" stop-color="#eaf2f8"/><stop offset="1" stop-color="#a9c3da"/></radialGradient></defs>
+  <!-- The station master waves -->
+  <g transform="translate(618 517)"><g transform="translate(52 0)"><path fill="#6f97bd" opacity=".4" d="M-22 0a28 5 0 1 0 56 0a28 5 0 1 0 -56 0"/><circle cy="-15" r="18" fill="url(#ball)"/><circle cy="-40" r="13.5" fill="url(#ball)"/><path stroke="#4b3527" stroke-width="2" fill="none" stroke-linecap="round" d="M-12-42l-15-9-3-7M-27-51l-7 1"/><path class="arm" stroke="#4b3527" stroke-width="2" fill="none" stroke-linecap="round" d="M12-42l16-6 5-6M28-48l6 3"/><circle cy="-60" r="10.5" fill="url(#ball)"/><path fill="#c9562c" d="M-11-52q11 7 22 0l1 5q-12 7-24 0zM5-48l7 1 3 16-8 1z"/><path fill="#e58a4e" d="M-11-52q11 7 22 0v1.5q-11 7-22 0z"/><path fill="#e8842c" d="M1-60l13 3-13 2z"/><path fill="#1b2330" d="M-5.4-62a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M2.6-62.5a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M-1.4-42a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0M-1.4-36a1.4 1.4 0 1 0 2.8 0a1.4 1.4 0 1 0 -2.8 0"/><path fill="#23395c" d="M-11-67q-1-9 11-10 12 1 11 10-11 3-22 0z"/><path fill="#e0b24a" d="M-11-68.5q11 4 22 0v2.5q-11 4-22 0z"/><path fill="#111a2a" d="M-11-66q11 4 22 0 1 3-2 4-9 2-18 0-3-1-2-4z"/><path fill="#fff" d="M-9-73q3-5 9-5 7 0 9 5-3-2-9-1t-9 1z"/></g></g>
+</svg>

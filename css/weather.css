@@ -1,0 +1,424 @@
+/* NextHalt: weather
+
+   scene.js sets one attribute, such as data-weather="rain", and four numbers for the time of day:
+   --now, --sunrise, --sunset and --sun-height. It also picks the landscape picture and draws the
+   lightning. Everything else happens in CSS:
+
+   weather.css   1. the colours for each weather   2. how text and panels react
+   scenery.css   the drawings behind the page and how they move */
+
+
+/* ==================== 1. Colours for each weather ==================== */
+
+[data-weather="sunny"] {
+  --sky: linear-gradient(#0f5bc2, #1f74d4 44%, #3f93e6 66%, #a5d6f5 87%, #e9f5f8);
+  --on-sky: #ffffff;
+  --chip: #0c4c9f;
+  --on-chip: #ffffff;
+
+  --bridge: linear-gradient(#fffaf0 0 5px, #dcc69c 5px 8px, #f5e8cb 8px, #dfc99f);
+  --bridge-shadow: linear-gradient(rgb(250 238 210 / 0), rgb(250 238 210 / 0.75));
+  --shadow-shape: scaleY(-0.9);
+  --rail: #7d6a4a;
+  --ground: #8ecfe0;
+  --ground-end: #eef8fb;
+  --surface: url("../images/ground-sunny.svg");
+  --shore: url("../images/halt-sunny.svg");
+  --traveller: url("../images/walk-sunny.svg");   /* a duck with her ducklings */
+  --traveller-size: 185px 60px;
+  --traveller-time: 120s;
+  --companion: url("../images/pal-sunny.svg");
+  --sink: 21%;
+  --view: 90%;   /* the farm */
+
+  --panel: #ffffff;
+  --inset: #eef5fa;
+  --text: #12283f;
+  --text-soft: #4a6078;
+  --border: rgb(18 40 63 / 0.1);
+  --panel-shadow: 0 22px 40px -26px rgb(14 74 110 / 0.5);
+  --feature: #0f55ad;
+  --accent: #ffb02e;
+  --day: #1f6cc4;
+  --on-day: #ffffff;
+  color-scheme: light;
+}
+
+[data-weather="dull"] {
+  /* All the light is here: a bright gap, softer light around it, and the grey sky.
+     The clouds in the picture are only dark, see-through paint that slides in front. */
+  --gap: 68% calc(100% - var(--land) * 0.58);   /* always just above the valley */
+  --sky:
+    radial-gradient(18% 17% at var(--gap), #fbf3dc, rgb(247 238 214 / 0.6) 45%, transparent),
+    radial-gradient(29% 20% at var(--gap), rgb(222 221 208 / 0.7), transparent),
+    linear-gradient(#6d7a85, #78848e 58%, #a9b1b3 71%, #cdd1cc 82%);
+  --clouds: url("../images/overcast.webp");
+  --on-sky: #ffffff;
+  --chip: #434f5a;
+  --on-chip: #ffffff;
+
+  /* Old stone: a pale ring around each arch, a ledge on top, moss at the foot */
+  --bridge:
+    radial-gradient(ellipse 33px 51px at 50% 100%, #a8a18f 91%, transparent 93%) 50% 100% / 76px 64px repeat-x,
+    linear-gradient(#b9b3a3 0 4px, #5b594d 4px 7px, #8d8879 7px, #75735f 60%, #62684b);
+  --bridge-shadow: transparent;
+  --shadow-shape: none;
+  --rail: #4b4a40;
+  --train: brightness(0.9);
+  --ground: #818873;
+  --ground-end: #abb1a4;
+  --surface: url("../images/ground-dull.svg");
+  --shore: url("../images/halt-dull.svg");
+  --traveller: url("../images/walk-dull.svg");   /* a hedgehog */
+  --traveller-size: 64px 60px;
+  --traveller-time: 150s;
+  --companion: url("../images/pal-dull.svg");
+  --sink: 11%;
+  --view: 50%;
+
+  --panel: #e1e3df;
+  --inset: #d1d5cf;
+  --text: #1f2a33;
+  --text-soft: #46535d;
+  --border: rgb(31 42 51 / 0.14);
+  --panel-shadow: none;
+  --feature: #4d5a65;
+  --accent: #d9a540;
+  --day: #5f6d79;
+  --on-day: #ffffff;
+  color-scheme: light;
+}
+
+[data-weather="rain"] {
+  --sky: radial-gradient(42% 44% at 77% 82%, rgb(208 219 223 / 0.55), transparent), linear-gradient(#3b4d59, #546872 36%, #6d828d 58%, #96a8b0 77%, #b6c3c8);
+  --on-sky: #ffffff;
+  --chip: #141e27;
+  --on-chip: #ffffff;
+  --clouds: url("../images/rain-clouds.webp");
+  --life: url("../images/rain-people.svg");   /* people with umbrellas, a cyclist, ducks, swinging signs */
+
+  --bridge: linear-gradient(#a3b4bb 0 1.5px, #56666e 1.5px 7px, #3a4850 7px, #223238);
+  --bridge-shadow: linear-gradient(rgb(24 36 42 / 0), rgb(24 36 42 / 0.62));
+  --shadow-shape: scaleY(-1);
+  --rail: #7f939c;
+  --train: brightness(0.9);
+  --ground: #34484f;
+  --ground-end: #22313a;
+  --surface: url("../images/ground-rain.svg");
+  --shore: url("../images/halt-rain.svg");
+  --traveller: url("../images/walk-rain.svg");   /* paper boats */
+  --traveller-size: 180px 60px;
+  --traveller-time: 110s;
+  --companion: url("../images/pal-rain.svg");
+  --sink: 31%;
+  --view: 72%;   /* the footbridge and the church */
+
+  --panel: #30424f;
+  --inset: rgb(255 255 255 / 0.09);
+  --text: #f3f7fa;
+  --text-soft: #bccad5;
+  --border: rgb(255 255 255 / 0.13);
+  --panel-shadow: 0 18px 26px -20px rgb(0 0 0 / 0.7);
+  --feature: #1b5f80;
+  --accent: #ffb52e;
+  --day: #2c3f4d;
+  --on-day: #ffffff;
+  color-scheme: dark;
+}
+
+[data-weather="storm"] {
+  /* A strip of light far out at sea, behind dark air. The horizon is halfway up the landscape picture. */
+  --sky:
+    radial-gradient(50% calc(var(--land) * 0.2) at 66% calc(100% - var(--land) * 0.5), #d5ded5, rgb(190 206 203 / 0.7) 40%, transparent),
+    linear-gradient(#0d161d, #1a2831 calc(100% - var(--land) * 1.3), #3a515d calc(100% - var(--land) * 0.8), #768f96 calc(100% - var(--land) * 0.5));
+  --clouds: url("../images/storm-clouds.webp");
+  --on-sky: #ffffff;
+  --chip: #0d181e;
+  --on-chip: #ffffff;
+
+  /* Wet stone: white water at the foot of each pillar, a paler ring around each arch, rows of stones, a shining ledge on top */
+  --bridge:
+    radial-gradient(ellipse 14px 5px at 50% 100%, rgb(214 226 225 / 0.5), transparent) calc(50% + 38px) 100% / 76px 64px repeat-x,
+    radial-gradient(ellipse 32px 50px at 50% 100%, #45555e 91%, transparent 93%) 50% 100% / 76px 64px repeat-x,
+    repeating-linear-gradient(transparent 0 7px, rgb(8 14 18 / 0.3) 7px 8px),
+    linear-gradient(#7d9097 0 2px, #1b272d 2px 6px, #3a4a52 6px, #202d34 60%, #0f191e);
+  --bridge-shadow: linear-gradient(rgb(6 14 18 / 0), rgb(6 14 18 / 0.7));
+  --shadow-shape: scaleY(-1);
+  --rail: #5d7078;
+  --train: brightness(0.78);
+  --view: 86%;   /* the cliff */
+  --ground: #12252c;
+  --ground-end: #0b161b;
+  --surface: url("../images/ground-storm.svg");
+  --shore: url("../images/halt-storm.svg");
+  --traveller: url("../images/walk-storm.svg");   /* a bottle with a letter */
+  --traveller-size: 112px 60px;
+  --traveller-time: 80s;
+  --companion: url("../images/pal-storm.svg");
+
+  --panel: #1b2930;
+  --inset: rgb(255 255 255 / 0.08);
+  --text: #f1f5f6;
+  --text-soft: #b4c3c9;
+  --border: rgb(255 255 255 / 0.12);
+  --panel-shadow: 0 18px 26px -20px #000000;
+  --feature: #28505d;
+  --accent: #ffc24f;
+  --day: #22363f;
+  --on-day: #ffffff;
+  color-scheme: dark;
+}
+
+[data-weather="snow"] {
+  /* The sky has three parts: the high peaks (a picture, so clouds can drift in front of them),
+     the light of a pale sun behind the clouds, and the sky itself */
+  --view: 100%;   /* where the wide pictures are too wide, show their right side: the village */
+  --sky:
+    url("../images/snow-peaks.svg") var(--view) calc(100% + var(--peaks-down, 0px)) / auto calc(var(--land) * 1.433) no-repeat,
+    radial-gradient(30% 44% at 57% 34%, rgb(255 250 238 / 0.7), transparent),
+    linear-gradient(#8eabc5, #a9c1d5 45%, #ccdae6 76%, #d9e4ec);
+  --clouds: url("../images/snow-clouds.webp");
+  --life: url("../images/snow-life.svg");   /* skaters, sledges, the cable car, smoke */
+  --on-sky: #14304b;
+  --chip: #ffffff;
+  --on-chip: #14304b;
+
+  /* Grey stone with snow and icicles on the ledge, and a pale ring around each arch */
+  --bridge:
+    url("../images/snow-ledge.svg") 50% 0 repeat-x,
+    radial-gradient(ellipse 33px 51px at 50% 100%, #b9c8d5 91%, transparent 93%) 50% 100% / 76px 64px repeat-x,
+    linear-gradient(#7d92a5, #93a7b8 60%, #b3c6d6);
+  --bridge-shadow: linear-gradient(transparent 20%, rgb(74 116 154 / 0.2));
+  --shadow-shape: scaleY(-0.36) skewX(-38deg);
+  --rail: #6f879c;
+  --train: drop-shadow(0 0 1px rgb(30 62 92 / 0.6));
+  --ground: #b9cfe0;
+  --ground-end: #cfdfeb;
+  --surface: url("../images/ground-snow.svg");
+  --shore: url("../images/halt-snow.svg");
+  --traveller: url("../images/walk-snow.svg");   /* a fox */
+  --traveller-size: 78px 60px;
+  --traveller-time: 38s;
+  --companion: url("../images/pal-snow.svg");
+  --sink: 14%;
+
+  --panel: #ffffff;
+  --inset: #ebf2f8;
+  --text: #14304b;
+  --text-soft: #4b657d;
+  --border: rgb(20 48 75 / 0.1);
+  --panel-shadow: 0 16px 22px -18px rgb(60 100 140 / 0.55);
+  --feature: #3a6793;
+  --accent: #f7b538;
+  --day: #e1ecf5;
+  --on-day: #14304b;
+  color-scheme: light;
+}
+
+[data-weather="fog"] {
+  --sky: linear-gradient(#b3bfc3, #c6cfd0 38%, #dadfda 62%, #ebe7da 80%, #e2e5df);
+  --clouds: url("../images/fog-sky.webp");
+  --on-sky: #222f37;
+  --chip: #eef1ec;
+  --on-chip: #222f37;
+
+  /* Pale stone: a light edge around each arch, a ledge on top */
+  --bridge:
+    radial-gradient(ellipse 32px 50px at 50% 100%, rgb(228 233 226 / 0.55) 92%, transparent 94%) 50% 100% / 76px 64px repeat-x,
+    linear-gradient(#cdd3c9 0 4px, #66746f 4px 7px, #95a29b 7px, #a9b4ac);
+  --bridge-shadow: transparent;
+  --shadow-shape: none;
+  --rail: #6b7976;
+  --train: brightness(0.93);
+  --ground: #d3dbd5;
+  --ground-end: #e3e8e3;
+  --surface: url("../images/ground-fog.svg");
+  --shore: url("../images/halt-fog.svg");
+  --traveller: url("../images/walk-fog.svg");   /* an elephant and her calf */
+  --traveller-size: 160px 60px;
+  --traveller-time: 170s;
+  --companion: url("../images/pal-fog.svg");
+  --sink: 18%;
+  --view: 50%;
+
+  --panel: #f1f4f0;
+  --inset: #e0e7e1;
+  --text: #22312f;
+  --text-soft: #4a5b58;
+  --border: rgb(34 49 47 / 0.11);
+  --panel-shadow: none;
+  --feature: #456158;
+  --accent: #e2b25c;
+  --day: #cbd6cf;
+  --on-day: #22312f;
+  color-scheme: light;
+}
+
+[data-weather="sunset"] {
+  /* Three pictures on top of each other: the evening star, the glow around the sun, and the sky from blue to amber */
+  --glow: 47%;
+  --sky:
+    radial-gradient(circle at 62% 17%, #fffaf0 1.2px, rgb(255 244 220 / 0.32) 1.8px, transparent 5px),
+    radial-gradient(62% var(--glow) at var(--sun-x) calc(100% - var(--sea)), #ffce78, #fbb45e 16%, rgb(243 144 73 / 0.85) 36%, rgb(214 106 68 / 0.45) 62%, transparent),
+    linear-gradient(#163263, #37568b 22%, #6c6b80 41%, #ad7058 57%, #d37c4a 70%, #ea9c57 82%);
+  --clouds: url("../images/sunset-clouds.webp");
+  --on-sky: #ffffff;
+  --chip: #2b3a66;
+  --on-chip: #ffffff;
+
+  --bridge: linear-gradient(#8f6250 0 2px, #40303a 2px 7px, #322836 7px, #26202e);
+  --bridge-shadow: linear-gradient(transparent, rgb(96 54 50 / 0.42) 85%);
+  --shadow-shape: scaleY(-1.5) skewX(46deg);
+  --rail: #80605c;
+  --train: brightness(0.82) sepia(0.28);
+  --ground: #d9a27c;
+  --ground-end: #f8e4cf;
+  --surface: url("../images/ground-sunset.svg");
+  --shore: url("../images/halt-sunset.svg");
+  --traveller: url("../images/walk-sunset.svg");   /* baby turtles */
+  --traveller-size: 192px 60px;
+  --traveller-time: 260s;
+  --companion: url("../images/pal-sunset.svg");
+  --view: 50%;
+
+  --panel: #fff9f1;
+  --inset: #f9eada;
+  --text: #33232b;
+  --text-soft: #6b565c;
+  --border: rgb(51 35 43 / 0.12);
+  --panel-shadow: -20px 20px 26px -20px rgb(140 66 40 / 0.55);
+  --feature: #8f4a35;
+  --accent: #ff9f38;
+  --day: #b2583f;
+  --on-day: #ffffff;
+  color-scheme: light;
+}
+
+[data-weather="night"] {
+  --sky: url("../images/milky-way.svg") 50% 0 no-repeat, linear-gradient(#0a1739, #11265a 38%, #1f4080 64%, #3b5f98 84%, #58789f);
+  --life: url("../images/night-lights.svg");   /* windows, the red lamp, the shine on the water */
+  --on-sky: #ffffff;
+  --chip: #14224a;
+  --on-chip: #ffffff;
+
+  --bridge: linear-gradient(#20325f 0 5px, #0b1531 5px, #060c1d);
+  --bridge-shadow: linear-gradient(rgb(5 10 25 / 0), rgb(5 10 25 / 0.65));
+  --shadow-shape: scaleY(-1);
+  --rail: #44598c;
+  --train: brightness(0.78);
+  --ground: #0b1733;
+  --ground-end: #0a1120;
+  --surface: url("../images/ground-night.svg");
+  --shore: url("../images/halt-night.svg");
+  --traveller: url("../images/walk-night.svg");   /* two swans */
+  --traveller-size: 156px 60px;
+  --traveller-time: 130s;
+  --companion: url("../images/pal-night.svg");
+  --sink: 33%;
+  --view: 50%;
+
+  --panel: #15213d;
+  --inset: rgb(255 255 255 / 0.08);
+  --text: #ffffff;
+  --text-soft: #b6c3da;
+  --border: rgb(255 255 255 / 0.11);
+  --panel-shadow: 0 18px 26px -20px #000000;
+  --feature: #27418f;
+  --accent: #ffbf4b;
+  --day: #1b2a52;
+  --on-day: #ffffff;
+  color-scheme: dark;
+}
+
+/* The theme button replaces only the ground and panel colours. The sky stays. */
+.app[data-theme="dark"] {
+  --ground: #1a2834;
+  --ground-end: #111b24;
+  --panel: #1f2e3b;
+  --inset: rgb(255 255 255 / 0.09);
+  --text: #f3f7fa;
+  --text-soft: #b9c7d3;
+  --border: rgb(255 255 255 / 0.13);
+  --panel-shadow: none;
+  color-scheme: dark;
+}
+
+.app[data-theme="light"] {
+  --ground: #cfdae2;
+  --ground-end: #e2e9ee;
+  --panel: #ffffff;
+  --inset: #edf3f7;
+  --text: #10263f;
+  --text-soft: #4a6076;
+  --border: rgb(16 38 63 / 0.1);
+  --panel-shadow: 0 16px 22px -18px rgb(30 60 90 / 0.5);
+  color-scheme: light;
+}
+
+/* Spending categories: one colour each, slightly brighter on dark panels */
+:root,
+.app[data-theme="light"] {
+  --accommodation: #2f7de0;
+  --food: #e8622f;
+  --transportation: #009a86;
+  --activities: #8a5be0;
+  --shopping: #d9417f;
+}
+
+[data-weather="rain"],
+[data-weather="storm"],
+[data-weather="night"],
+.app[data-theme="dark"] {
+  --accommodation: #4f95f3;
+  --food: #ee6f3a;
+  --transportation: #10ab97;
+  --activities: #a27ef0;
+  --shopping: #ea5f97;
+}
+
+
+/* ==================== 2. Text and panels react too ==================== */
+
+/* White words on the sky get a soft dark edge, so they stay readable when a cloud passes behind them.
+   Snow and fog have dark words, which don't need it. */
+.app:not([data-weather="snow"], [data-weather="fog"]) :is(.hero, .screen-title h1),
+.card:not([data-weather="snow"], [data-weather="fog"]) > :is(h2, p, strong, span) {
+  text-shadow: 0 0 6px var(--chip), 0 0 20px var(--chip);
+}
+
+/* Raindrops splash along the top of each panel */
+.app:is([data-weather="rain"], [data-weather="storm"]) .panel:not(dialog)::before {
+  content: "";
+  position: absolute;
+  left: 22px;
+  right: 22px;
+  top: -9px;
+  height: 9px;
+  background-image: url("../images/splash.svg");
+  animation: splash 0.46s steps(2) infinite;
+}
+
+@keyframes splash {
+  to { background-position: 0 -18px; }
+}
+
+/* Snow settles on top of each panel. The mask lets it fade away towards both ends. */
+.app[data-weather="snow"] .panel:not(dialog)::before {
+  content: "";
+  position: absolute;
+  left: 8px;
+  right: 8px;
+  top: -13px;
+  height: 30px;
+  background: url("../images/snow-cap.svg") var(--cap, 0) 0 repeat-x;
+  mask: linear-gradient(90deg, transparent, #000 46px calc(100% - 46px), transparent);
+}
+
+/* The picture is one long drift. Panels show different parts of it, so no two look the same. */
+.app[data-weather="snow"] .panel:nth-child(2n) { --cap: -430px; }
+.app[data-weather="snow"] .panel:nth-child(3n) { --cap: -790px; }
+
+/* Fog shows faintly through each panel */
+.app[data-weather="fog"] .panel:not(dialog) {
+  background: color-mix(in srgb, var(--panel) 86%, transparent);
+}

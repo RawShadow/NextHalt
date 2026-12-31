@@ -1,0 +1,4 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 400 200">
+  <defs><filter id="fluff" x="-25%" y="-35%" width="150%" height="170%"><feGaussianBlur stdDeviation="6"/><feComponentTransfer result="soft"><feFuncA type="linear" slope="1.5" intercept="-0.1"/></feComponentTransfer><feTurbulence type="fractalNoise" baseFrequency="0.017 0.024" numOctaves="4" seed="11"/><feDisplacementMap in="soft" scale="44" xChannelSelector="R" yChannelSelector="G"/><feGaussianBlur stdDeviation="0.7"/></filter></defs>
+  <g filter="url(#fluff)"><ellipse cx="205" cy="132" rx="140" ry="26" fill="#a9c6e2"/><ellipse cx="136" cy="112" rx="66" ry="38" fill="#cfe1f1"/><ellipse cx="246" cy="104" rx="88" ry="48" fill="#d9e8f5"/><ellipse cx="188" cy="86" rx="66" ry="46" fill="#f3f8fd"/><ellipse cx="260" cy="82" rx="54" ry="36" fill="#ffffff"/><ellipse cx="196" cy="74" rx="46" ry="30" fill="#ffffff"/><ellipse cx="122" cy="98" rx="42" ry="24" fill="#ffffff"/></g>
+</svg>
