@@ -59,7 +59,7 @@ function showForm(id) {
   editedId = id;
 
   document.querySelector("#activity-title").textContent = activity ? "Edit activity" : "Add activity";
-  document.querySelector("#cost-label").textContent = `Cost in ${trip.currency}`;
+  document.querySelector("#cost-label").textContent = `Cost in ${trip.currency}` + (trip.people > 1 ? ", for everyone" : "");
   form.elements.date.min = trip.startDate;   // the calendar offers only the days of the trip
   form.elements.date.max = trip.endDate;
 
@@ -256,7 +256,10 @@ function drawNextStops() {
 
   if (!trip) {
     const invitation = copyTemplate("invitation");
-    if (state.destination) invitation.querySelector("h2").textContent = `Plan a trip to ${state.destination.name}`;
+    if (state.destination && !state.destination.isHere) {   // nobody travels to where they are
+      invitation.querySelector("h2").textContent = `Plan a trip to ${state.destination.name}`;
+      invitation.querySelector("button").dataset.action = "add-trip-here";
+    }
     tile.replaceChildren(invitation);
     return;
   }

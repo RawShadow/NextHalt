@@ -32,6 +32,7 @@ export function balanceOf(trip) {
   const left = trip.budget - spent;
   return {
     spent: spent,
+    left: left,
     percent: Math.round((spent / trip.budget) * 100),
     text: left < 0 ? `${moneyText(-left, trip.currency)} over budget` : `${moneyText(left, trip.currency)} left`
   };
@@ -53,13 +54,15 @@ function drawBudget() {
 function budgetOf(trip, title) {
   const content = copyTemplate("budget-content");
   const write = (selector, text) => (content.querySelector(selector).textContent = text);
-  const { spent, percent, text } = balanceOf(trip);
+  const { spent, left, percent, text } = balanceOf(trip);
   const days = daysBetween(trip.startDate, trip.endDate).length;
 
   write("h2", title);
   write(".used", `${percent}% used`);
   write(".amount-left", text);
   content.querySelector(".amount-left").style.setProperty("--letters", text.length);   // long amounts get smaller
+  write(".each", `${moneyText(left / trip.people, trip.currency)} for each of ${trip.people} travellers`);
+  content.querySelector(".each").hidden = trip.people === 1 || left < 0;
   write(".total", moneyText(trip.budget, trip.currency));
   write(".spent", moneyText(spent, trip.currency));
   write(".average", moneyText(spent / days, trip.currency));

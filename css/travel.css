@@ -1,17 +1,8 @@
 /* "Getting there" and "Where to stay", below the itinerary (see travel.js) */
 
-/* The field and its button share one line. A message goes below them. */
-.home-form {
-  display: grid;
-  grid-template-columns: minmax(0, 18rem) auto;
-  align-items: end;
-  gap: 0.6rem;
+.home-field {
+  max-width: 24rem;
   margin-top: 1rem;
-}
-
-.home-form .message {
-  grid-column: 1 / -1;
-  font-size: var(--small);
 }
 
 .home-line {

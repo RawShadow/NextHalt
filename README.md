@@ -32,12 +32,12 @@ NextHalt brings these things together. Every activity counts towards the budget 
 - Currency converter with daily rates for 153 currencies
 
 **Planning the trip**
-- Trips with dates, budget, currency and notes. They can be renamed, duplicated and deleted, with Undo
+- Trips with a place, travellers, dates, budget, currency and notes. They can be renamed, duplicated and deleted, with Undo
 - Activities for each day with time, place, category, cost and notes, sorted by time, with filters for day and category
 - A warning when two activities overlap
 - Budget with spending by category, daily average and what is left
 - Weather for the travel dates, and what to pack for it
-- Estimated costs of getting there by plane, train, bus or car, a suggestion that fits the budget, and links to live prices
+- Estimated costs for all travellers by plane, train, bus or car, a suggestion that fits the budget, and links to live prices
 - Every place opens on the map, and the itinerary prints as a clean PDF
 
 **Advanced features from the brief:** comparison of two cities, search that waits until you stop typing, overlap detection, print itinerary, dark mode, budget analytics, weather-based suggestions, favourite destinations and duplicate trips.
@@ -108,7 +108,7 @@ images/           the scenes, drawn as SVG, and a few textures as WebP
 
 ## Known limitations
 
-- There is no free source for live fares and hotel prices. The costs of getting there are estimates from the distance, for one person. Prices outside India are treated as one level, so Bangkok counts like Paris. The links next to them open live prices for the same dates.
+- There is no free source for live fares and hotel prices. The costs of getting there are estimates from the distance. The site doesn't know stations and airports, so it only assumes that small places need a bus or taxi for the last part. Prices outside India are treated as one level, so Bangkok counts like Paris. The links next to them open live prices for the same dates.
 - For trips that are more than about two weeks away, there is no forecast yet. The page shows last year's weather on the same days instead.
 - Each trip has one destination and one currency, and it can last 60 days at most.
 - An activity can't run past midnight. A night train has to be entered as two.

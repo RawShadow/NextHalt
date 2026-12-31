@@ -62,9 +62,12 @@ function loadList(name, isFine) {
   return good;
 }
 
+// Trips from before the page asked for the number of travellers are for one person
+const loadTrips = () => loadList("trips", isTrip).map((trip) => ({ people: 1, ...trip }));
+
 // This runs once, before anything is drawn (see the first import in app.js).
 // Each kind of data is an entry of its own, so damage in one doesn't touch the others.
-state.trips = loadList("trips", isTrip);
+state.trips = loadTrips();
 state.favourites = loadList("favourites", isFavourite);
 state.tripId = load("last-trip", (id) => id === null || typeof id === "string", null);
 state.theme = load("theme", (theme) => ["auto", "light", "dark"].includes(theme), "auto");
@@ -79,7 +82,7 @@ if (isDamaged) showToast("Some saved data was damaged and had to be left out");
 // Without it, the next change here would overwrite the change that was made there.
 window.addEventListener("storage", (event) => {
   if (event.key === prefix + "trips") {
-    state.trips = loadList("trips", isTrip);
+    state.trips = loadTrips();
     tripChanged();
   }
   if (event.key === prefix + "favourites") {

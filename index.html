@@ -241,11 +241,10 @@
             <!-- The journey and a place to sleep (see travel.js) -->
             <section class="panel" id="travel" hidden>
               <h2>Getting there</h2>
-              <form class="home-form" id="home-form" novalidate>
-                <label class="field"><span>From</span><input name="home" maxlength="60" placeholder="Your city" autocomplete="off"></label>
-                <button class="button">Find</button>
-                <p class="message" data-error="home" role="alert"></p>
-              </form>
+              <div class="home-field" id="home-field">
+                <label class="field"><span>From</span><input id="home-input" maxlength="80" placeholder="Your city" autocomplete="off"></label>
+                <ul class="suggestions" id="home-list" aria-live="polite"></ul>
+              </div>
               <div class="home-line" id="home-line">
                 <p>From <b></b></p>
                 <button class="pill" data-action="change-home">Change</button>
@@ -258,7 +257,7 @@
                 <p class="soft uncounted">The journey is not counted yet. Enter your city above.</p>
                 <a class="button" target="_blank" rel="noopener"><span></span><svg class="icon" aria-hidden="true"><use href="images/icons.svg#leave"/></svg></a>
               </div>
-              <p class="soft travel-credits">All prices are rough estimates. Those for the journey are for one person, there and back. The links open live prices and routes in a new tab. Not every place has a station or an airport. Roads by <a href="https://project-osrm.org/">OSRM</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+              <p class="soft travel-credits">All prices are rough estimates for everyone on the trip, the journey there and back. The links open live prices and routes in a new tab. Not every place has a station or an airport. Roads by <a href="https://project-osrm.org/">OSRM</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
             </section>
           </div>
           <div class="panel-stack">
@@ -384,10 +383,15 @@
   <dialog class="panel" id="trip-dialog" aria-labelledby="trip-title">
     <h2 id="trip-title">Plan a trip</h2>
     <form class="form" id="trip-form" method="dialog" novalidate>
-      <label class="field full"><span>Trip name</span><input name="name" maxlength="50"><small class="message" data-error="name"></small></label>
+      <div class="full">
+        <label class="field"><span>Where to?</span><input name="place" maxlength="80" placeholder="City, island or mountain" autocomplete="off"><small class="message" data-error="place"></small></label>
+        <ul class="suggestions" id="place-list" aria-live="polite"></ul>
+      </div>
+      <label class="field half"><span>Trip name</span><input name="name" maxlength="50"><small class="message" data-error="name"></small></label>
+      <label class="field half"><span>Travellers</span><select name="people"><option>1</option><option>2</option><option>3</option><option>4</option><option>5</option><option>6</option><option>7</option><option>8</option><option>9</option></select></label>
       <label class="field half"><span>First day</span><input type="date" name="startDate" max="2099-12-31"><small class="message" data-error="startDate"></small></label>
       <label class="field half"><span>Last day</span><input type="date" name="endDate" max="2099-12-31"><small class="message" data-error="endDate"></small></label>
-      <label class="field half"><span>Budget</span><input name="budget" inputmode="decimal" maxlength="15" autocomplete="off"><small class="message" data-error="budget"></small></label>
+      <label class="field half"><span>Budget for everyone</span><input name="budget" inputmode="decimal" maxlength="15" autocomplete="off"><small class="message" data-error="budget"></small></label>
       <label class="field half"><span>Currency</span><select name="currency" data-currencies></select><small class="message" data-error="currency"></small></label>
       <label class="field full"><span>Notes</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
       <div class="buttons full">
@@ -416,6 +420,11 @@
       <button class="button" data-action="choose">Choose</button>
     </div>
   </li>
+</template>
+
+<!-- A place below a field (see place-field.js) -->
+<template id="suggestion">
+  <li><button type="button"><b></b><span class="soft"></span></button></li>
 </template>
 
 <template id="day-card">
@@ -550,6 +559,7 @@
       <p class="soft used"></p>
     </div>
     <p class="amount-left"></p>
+    <p class="soft each"></p>
     <div class="spend-bar" role="img"></div>
     <ul class="spend-list"></ul>
     <p class="soft nothing-spent">Nothing spent yet. The cost of every activity is counted here.</p>
@@ -594,7 +604,7 @@
   <div class="next-stops">
     <h2>Plan a trip</h2>
     <ol class="line-across steps">
-      <li style="--colour: var(--transportation); --next: var(--activities)"><i class="stop-dot"></i><h3>Set dates and a budget</h3><p class="soft">The city above is your destination.</p></li>
+      <li style="--colour: var(--transportation); --next: var(--activities)"><i class="stop-dot"></i><h3>Choose a place</h3><p class="soft">With your dates and a budget.</p></li>
       <li style="--colour: var(--activities); --next: var(--food)"><i class="stop-dot"></i><h3>Add your stops</h3><p class="soft">Sights, meals, trains and hotels, day by day.</p></li>
       <li style="--colour: var(--food)"><i class="stop-dot"></i><h3>Watch what is left</h3><p class="soft">The budget follows every change.</p></li>
     </ol>

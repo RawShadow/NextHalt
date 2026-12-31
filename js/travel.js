@@ -2,15 +2,16 @@
 // No free service gives live fares to a small website. So all prices here are our own estimates,
 // made from the distance, and links open the live prices on other websites.
 import { state, currentTrip, tripChanged } from "./state.js";
-import { getRate, getRoadLength, searchCities } from "./api.js";
+import { getRate, getRoadLength } from "./api.js";
 import { totalOf } from "./budget.js";
 import { suggestActivity } from "./itinerary.js";
+import { placeField } from "./place-field.js";
 import { save } from "./storage.js";
-import { copyTemplate, focusOn, loadingCards, noticeCard, showErrors } from "./ui.js";
-import { dateIn, daysBetween, moneyText, numberText } from "./utils.js";
+import { copyTemplate, focusOn, loadingCards, noticeCard } from "./ui.js";
+import { countText, dateIn, daysBetween, moneyText, numberText, placeText } from "./utils.js";
 
 const panel = document.querySelector("#travel");
-const form = document.querySelector("#home-form");
+const homeField = document.querySelector("#home-field");
 const homeLine = document.querySelector("#home-line");
 const note = document.querySelector("#travel-note");
 const list = document.querySelector("#ways");
@@ -20,6 +21,7 @@ let isChanging = false;   // true while the visitor picks another home city
 // ---------- The numbers behind the estimates (looked up on 29 December 2026) ----------
 
 // Rupees for ONE person, there and back: base + perKm for each kilometre between the two cities.
+// A car costs the same for up to four people.
 // speed is the average in km/h with all stops, and wait the hours at airports and stations. Both are our own
 // round numbers, chosen so that known journeys come out right: Delhi to Goa takes the fast train 26 hours.
 // from and to: the distances in km for which a way makes sense.
@@ -50,11 +52,18 @@ const prices = {
   ]
 };
 
-// From how many rupees a night you usually get each kind of place. Rounded by us from these averages:
+// Small places rarely have a station or an airport. Munnar, for example, is 110 km from the airport of Kochi.
+// So a flight or a train gets this on top for each small place: a bus or a shared taxi for one person,
+// there and back, and the hours for one way. Both numbers are our own guess.
+const lastPart = { price: 1500, hours: 3 };
+const isSmall = (city) => city.population !== null && city.population < 100000;
+
+// From how many rupees a night you usually get each kind of place: a bed for one person in the hostel,
+// a room for two in the others. Rounded by us from these averages:
 // hostels in India 200 to 600 and in Europe 31 euros, three stars in India 2,500 to 4,700,
 // hotel chains in India 8,500, two, three and four stars in Paris 130, 180 and 274 euros.
 const places = [
-  { name: "a bed in a hostel", india: 500, abroad: 2500 },
+  { name: "a hostel", india: 500, abroad: 2500 },
   { name: "a simple hotel", india: 1200, abroad: 7000 },
   { name: "a comfortable hotel", india: 3000, abroad: 13000 },
   { name: "a very good hotel", india: 8000, abroad: 22000 }
@@ -83,16 +92,19 @@ const regionOf = (...cities) => (cities.every((city) => city.countryCode === "IN
 
 // The ways that make sense between two cities, the fastest first. The rate turns rupees into the
 // currency of the trip. Without a road, roadKm is null and only the flight is left.
-function findWays(from, to, roadKm, rate) {
+function findWays(from, to, roadKm, rate, people) {
   const airKm = airDistance(from, to);
   if (airKm < 10) return [];   // the trip stays in the same city
 
   const all = prices[regionOf(from, to)].map((way) => {
     const km = way.name === "Flight" ? airKm : roadKm;
+    const tickets = way.name === "Car" ? Math.ceil(people / 4) : people;
+    const hasLastPart = way.name === "Flight" || way.name === "Train";
+    const lastParts = hasLastPart ? [from, to].filter(isSmall).length : 0;   // 0, 1 or 2
     return {
       name: way.name,
-      price: roughly((way.base + way.perKm * km) * rate),
-      hours: km / way.speed + way.wait,
+      price: roughly((way.base + way.perKm * km + lastParts * lastPart.price) * tickets * rate),
+      hours: km / way.speed + way.wait + lastParts * lastPart.hours,
       fits: km !== null && km >= way.from && km <= way.to
     };
   });
@@ -114,35 +126,14 @@ function pickWay(ways, budget) {
 
 // ---------- The home city ----------
 
-form.addEventListener("submit", async (event) => {
-  event.preventDefault();   // no page reload
-  const button = form.querySelector("button");
-  const name = form.elements.home.value.trim();
-  const showError = (text) => showErrors(form, [{ field: "home", text: text }]);
-  if (name.length < 2) return showError("Enter the city you start from");
-
-  button.disabled = true;   // so a second search can't start before the first one is done
-  try {
-    const [city] = await searchCities(name);   // the first result is the best match
-    if (city) {
-      saveHome(city);
-    } else {
-      showError(`No city is called “${name}”. Check the spelling.`);
-    }
-  } catch (error) {
-    showError("The city search gave no answer. Check your internet connection, then try again.");
-  }
-  button.disabled = false;
-});
-
-function saveHome(city) {
-  state.homeCity = city;
-  save("home", city);
+const homeInput = document.querySelector("#home-input");
+const home = placeField(homeInput, document.querySelector("#home-list"), (city) => {
+  state.homeCity = { ...city, isHere: false };
+  save("home", state.homeCity);
   isChanging = false;
-  showErrors(form, []);
   tripChanged();   // draws this panel again, and the line about saved data in Settings
   focusOn("#home-line button");
-}
+});
 
 // ---------- The buttons ----------
 
@@ -154,9 +145,9 @@ document.addEventListener("click", (event) => {
   if (button.dataset.action === "add-way") addWay(button.dataset.way);
   if (button.dataset.action === "change-home") {
     isChanging = true;
-    form.elements.home.value = state.homeCity.name;
+    home.set(state.homeCity);
     draw();
-    form.elements.home.select();   // also puts the cursor there, so typing replaces the old name
+    homeInput.select();   // also puts the cursor there, so typing replaces the old name
   }
 });
 
@@ -168,24 +159,24 @@ function addWay(name) {
     date: trip.startDate,
     category: "Transport",
     cost: numberText(state.travel.ways.find((way) => way.name === name).price),
-    notes: "The cost is an estimate, there and back."
+    notes: `The cost is an estimate for ${countText(trip.people, "traveller")}, there and back.`
   });
 }
 
 // ---------- Loading ----------
 
-// The road and the rate only depend on these five values. While they stay the same, nothing is loaded
+// The road, the rate and the prices only depend on these six values. While they stay the same, nothing is loaded
 // again, so a new activity or another budget only draws the panel.
 function journeyKey() {
-  const { destination, currency } = currentTrip();
+  const { destination, currency, people } = currentTrip();
   const { latitude, longitude } = state.homeCity ?? {};
-  return [latitude, longitude, destination.latitude, destination.longitude, currency].join(" ");
+  return [latitude, longitude, destination.latitude, destination.longitude, currency, people].join(" ");
 }
 
 document.addEventListener("tripchange", () => {
-  // The visitor's own city, if the browser shared it, waits in the empty field. Only the button saves it.
+  // The visitor's own city, if the browser shared it, waits as a suggestion. Only a click saves it.
   const here = state.destination;
-  if (here?.isHere && here.country !== "" && form.elements.home.value === "") form.elements.home.value = here.name;
+  if (here?.isHere && here.country !== "" && homeInput.value === "") home.offer([here]);
 
   panel.hidden = !currentTrip();
   if (panel.hidden) return;
@@ -199,19 +190,19 @@ document.addEventListener("tripchange", () => {
 // Each journey is an object of its own. If another one starts before the answers arrive,
 // they land in the old object, and nobody looks at that any more.
 async function load() {
-  const { destination, currency } = currentTrip();
-  const home = state.homeCity;
+  const { destination, currency, people } = currentTrip();
+  const from = state.homeCity;
   const travel = { status: "loading", key: journeyKey(), ways: [] };
   state.travel = travel;
   draw();
 
   try {
     const [roadKm, { rate }] = await Promise.all([
-      home ? getRoadLength(home, destination) : null,
+      from ? getRoadLength(from, destination) : null,
       currency === "INR" ? { rate: 1 } : getRate("INR", currency)
     ]);
     travel.rate = rate;
-    if (home) travel.ways = findWays(home, destination, roadKm, rate);
+    if (from) travel.ways = findWays(from, destination, roadKm, rate, people);
     travel.status = "success";
   } catch (error) {
     travel.status = "error";
@@ -224,35 +215,42 @@ async function load() {
 // Airlines and hotels sell nothing for days that are over
 const isAhead = (trip) => trip.startDate >= dateIn();
 
+// "Munnar, Kerala, India", ready for a link. The region matters: there is more than one Manali.
+const addressOf = (city) => encodeURIComponent(`${city.name}, ${placeText(city)}`);
+
 function wayLink(name, trip) {
-  const home = state.homeCity;
-  const city = trip.destination;
+  const from = state.homeCity;
+  const to = trip.destination;
   if (name === "Flight") {
     const back = trip.endDate > trip.startDate ? ` through ${trip.endDate}` : "";
-    const question = `Flights from ${home.name} to ${city.name} on ${trip.startDate}${back}`;
+    const group = trip.people > 1 ? ` for ${trip.people} adults` : "";
+    const question = `Flights from ${from.name} to ${to.name} on ${trip.startDate}${back}${group}`;
     return `https://www.google.com/travel/flights?q=${encodeURIComponent(question)}&curr=${trip.currency}&hl=en`;
   }
-  const place = ({ name, country }) => encodeURIComponent(`${name}, ${country}`);
   const mode = name === "Car" ? "driving" : "transit";
-  return `https://www.google.com/maps/dir/?api=1&origin=${place(home)}&destination=${place(city)}&travelmode=${mode}`;
+  return `https://www.google.com/maps/dir/?api=1&origin=${addressOf(from)}&destination=${addressOf(to)}&travelmode=${mode}`;
 }
 
+// With a limit, only places up to this price per night. Without one, the cheapest places come first.
+// A small budget gets no limit, because a list that starts with the cheapest is better than an empty page.
 function hotelLink(trip, limit) {
-  const { name, country } = trip.destination;
-  return `https://www.booking.com/searchresults.html?ss=${encodeURIComponent(`${name}, ${country}`)}` +
-    `&checkin=${trip.startDate}&checkout=${trip.endDate}&group_adults=2&no_rooms=1&selected_currency=${trip.currency}` +
-    `&nflt=${encodeURIComponent(`price=${trip.currency}-min-${Math.ceil(limit)}-1`)}`;
+  const wish = limit ? "nflt=" + encodeURIComponent(`price=${trip.currency}-min-${Math.ceil(limit)}-1`) : "order=price";
+  return `https://www.booking.com/searchresults.html?ss=${addressOf(trip.destination)}` +
+    `&checkin=${trip.startDate}&checkout=${trip.endDate}&group_adults=${trip.people}&no_rooms=${roomsFor(trip.people)}` +
+    `&selected_currency=${trip.currency}&${wish}`;
 }
+
+const roomsFor = (people) => Math.ceil(people / 2);
 
 // ---------- Drawing ----------
 
 function draw() {
   const trip = currentTrip();
   const { status, ways } = state.travel;
-  const home = state.homeCity;
-  form.hidden = home !== null && !isChanging;
-  homeLine.hidden = !form.hidden;
-  homeLine.querySelector("b").textContent = home ? `${home.name}, ${home.country}` : "";
+  const from = state.homeCity;
+  homeField.hidden = from !== null && !isChanging;
+  homeLine.hidden = !homeField.hidden;
+  homeLine.querySelector("b").textContent = from ? `${from.name}, ${from.country}` : "";
   stay.hidden = status !== "success";
 
   if (status === "loading") {
@@ -268,8 +266,11 @@ function draw() {
     const { best, reason } = ways.length > 0 ? pickWay(ways, trip.budget) : {};
 
     note.textContent = "";
-    if (home && !best) note.textContent = `This trip stays in ${home.name}, so you are already there.`;
+    if (from && !best) note.textContent = `This trip stays in ${from.name}, so you are already there.`;
     if (best) note.textContent = `Our suggestion: ${best.name.toLowerCase()}. It is ${reason}`;
+    if (best && isSmall(trip.destination) && best.name !== "Car" && best.name !== "Bus") {
+      note.textContent += ` ${trip.destination.name} is a small place, so the last part may be by bus or taxi.`;
+    }
     if (planned) note.textContent = `Already in your plan: ${planned.title}, ${moneyText(planned.cost, trip.currency)}.`;
 
     const others = ways.filter((way) => way !== best);
@@ -316,19 +317,22 @@ function drawStay(trip, journey) {
 
   // The table of places is in rupees, so its prices are turned into the currency of the trip first
   const { rate } = state.travel;
-  const priceOf = (place) => roughly(place[regionOf(trip.destination)] * rate);
+  const priceOf = (place) => {
+    const count = place.name === "a hostel" ? trip.people : roomsFor(trip.people);
+    return roughly(place[regionOf(trip.destination)] * count * rate);
+  };
   const left = trip.budget - totalOf(trip.activities) - (journey ? journey.price : 0);
   const perNight = Math.min(roughly((left * sleepShare) / nights), roughly(mostPerNight * rate));
   const kind = places.findLast((place) => perNight >= priceOf(place));
 
   const after = journey ? ` after the ${journey.name.toLowerCase()}` : "";
-  const cheapest = `Even a bed in a hostel costs about ${money(priceOf(places[0]))} a night.`;
+  const cheapest = `Even a hostel costs about ${money(priceOf(places[0]))} a night.`;
   if (left <= 0) say(`Nothing is left of your budget${after}. ${cheapest}`);
   else if (!kind) say(`Half of what is left${after} is about ${money(perNight)} a night. ${cheapest}`);
   else say(`Half of what is left${after} is about ${money(perNight)} a night. That usually pays for ${kind.name}.`);
 
-  // With too little money the button shows the cheapest kind of place, so the list is not empty
-  const limit = kind ? perNight : priceOf(places[0]);
+  // From a comfortable hotel upwards there is enough to choose from, so the budget can be the limit
+  const limit = places.indexOf(kind) >= 2 ? perNight : null;
   link.href = hotelLink(trip, limit);
-  link.querySelector("span").textContent = `Places up to ${money(limit)} per night`;
+  link.querySelector("span").textContent = limit ? `Places up to ${money(limit)} per night` : "Cheapest places first";
 }

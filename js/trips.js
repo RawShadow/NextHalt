@@ -4,15 +4,22 @@ import { checkTrip } from "./validation.js";
 import { copyTemplate, fillForm, focusOn, readForm, showErrors, showScreen, showToast } from "./ui.js";
 import { balanceOf } from "./budget.js";
 import { drawCard } from "./scene.js";
-import { showCity } from "./search.js";
+import { placeField } from "./place-field.js";
+import { resetSearch, showCity } from "./search.js";
 import { followCity } from "./currency.js";
-import { countdownText, countText, dateIn, numberText, rangeText, toNumber } from "./utils.js";
+import { countdownText, countText, dateIn, isSamePlace, numberText, rangeText, toNumber } from "./utils.js";
 
 const dialog = document.querySelector("#trip-dialog");
 const form = document.querySelector("#trip-form");
 const list = document.querySelector("#trip-list");
 const newTripButton = list.querySelector(".new-trip");
 let editedId;   // the trip in the form, or undefined for a new one
+
+// "Where to?" A new trip without a name gets one from the place.
+const place = placeField(form.elements.place, document.querySelector("#place-list"), (city) => {
+  if (form.elements.name.value === "") form.elements.name.value = `${city.name} trip`;
+  form.elements.name.focus();
+});
 
 const findTrip = (id) => state.trips.find((trip) => trip.id === id);
 
@@ -25,6 +32,7 @@ document.addEventListener("click", (event) => {
   const id = button.closest(".trip")?.dataset.id ?? state.tripId;
 
   if (button.dataset.action === "add-trip") showForm();
+  if (button.dataset.action === "add-trip-here") showForm(undefined, state.destination);
   if (button.dataset.action === "edit-trip") showForm(id);
   if (button.dataset.action === "open-trip") visitTrip(id);
   if (button.dataset.action === "copy-trip") copyTrip(id);
@@ -33,6 +41,7 @@ document.addEventListener("click", (event) => {
 
 // Goes to the city of a trip, so its weather and its currency load too
 function visitTrip(id) {
+  resetSearch("");   // also stops the page from still jumping to the visitor's own city
   showCity(findTrip(id).destination, id);
   showScreen("itinerary");
 }
@@ -61,20 +70,21 @@ function deleteTrip(id) {
 
 // ---------- The form ----------
 
-// Opens the pop-up: empty for a new trip to the city on the dashboard, or filled in for editing
-function showForm(id) {
-  if (state.destination === null) return;   // the page is still finding out where the visitor is
+// Opens the pop-up. It is filled in for editing, and empty for a new trip. A new trip can start with a city.
+function showForm(id, city = null) {
   const trip = findTrip(id);
   editedId = id;
 
-  document.querySelector("#trip-title").textContent = trip ? "Edit trip" : `Plan a trip to ${state.destination.name}`;
-  fillForm(form, trip ? { ...trip, budget: numberText(trip.budget) } : { currency: state.homeCurrency });
+  document.querySelector("#trip-title").textContent = trip ? "Edit trip" : "Plan a trip";
+  fillForm(form, trip ? { ...trip, budget: numberText(trip.budget) } : { currency: state.homeCurrency, people: 1 });
+  place.set(trip ? trip.destination : city);
   showErrors(form, []);
   dialog.showModal();
 }
 
 form.addEventListener("submit", (event) => {
-  const values = readForm(form);
+  const { place: text, ...values } = readForm(form);   // everything except the text of "Where to?"
+  values.destination = place.get();                    // the city itself is better, with its position
   const errors = checkTrip(values, findTrip(editedId));
   showErrors(form, errors);
   if (errors.length > 0) {
@@ -83,6 +93,8 @@ form.addEventListener("submit", (event) => {
   }
 
   values.budget = toNumber(values.budget);
+  values.people = Number(values.people);
+  values.destination = { ...values.destination, isHere: false };   // later the visitor may be somewhere else
   if (editedId === undefined) {
     addTrip(values);
   } else {
@@ -90,19 +102,24 @@ form.addEventListener("submit", (event) => {
     tripChanged();
     showToast(`${values.name} saved`);
   }
-  if (currentTrip()) followCity(state.destination);   // the converter starts with the budget of the open trip
+
+  // The page follows the open trip: to another city, or only with the budget for the converter
+  const trip = currentTrip();
+  if (!trip) return;
+  if (isSamePlace(trip.destination, state.destination)) followCity(state.destination);
+  else visitTrip(trip.id);
 });
 
 function addTrip(values) {
   const trip = {
     id: String(Date.now()),   // the moment it was created, in milliseconds
     ...values,
-    destination: { ...state.destination, isHere: false },   // later the visitor may be somewhere else
     createdAt: dateIn(),
     look: state.look,   // the scene for its card
     activities: []
   };
   state.trips.push(trip);
+  resetSearch("");
   openTrip(trip.id);
   showScreen("itinerary");
   showToast(`${trip.name} saved. Now add your first stop.`);

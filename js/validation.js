@@ -34,10 +34,11 @@ export function checkConversion(amount, from, to) {
 
 // oldTrip is the trip that is being edited, or undefined for a new one.
 // Its activities must stay inside the new dates and keep their currency.
-export function checkTrip({ name, startDate, endDate, budget, currency }, oldTrip) {
+export function checkTrip({ destination, name, startDate, endDate, budget, currency }, oldTrip) {
   const errors = [];
   const activities = oldTrip ? oldTrip.activities : [];
 
+  if (destination === null) errors.push({ field: "place", text: "Type a place and choose it from the list" });
   if (name === "") errors.push({ field: "name", text: "Enter a name for the trip" });
 
   if (startDate === "") {
@@ -134,10 +135,10 @@ export function isFavourite(city) {
 
 export function isTrip(trip) {
   try {
-    const { id, name, notes, destination, startDate, endDate, budget, currency, look, activities } = trip;
+    const { id, name, notes, destination, startDate, endDate, budget, currency, people, look, activities } = trip;
     return [id, name, notes].every(isText) && Number.isFinite(budget) &&
       isCity(destination) && isDay(startDate) && isDay(endDate) &&
-      currencies.includes(currency) && looks.includes(look) &&
+      currencies.includes(currency) && looks.includes(look) && (people === undefined || Number.isInteger(people)) &&
       checkTrip({ ...trip, budget: String(budget) }, trip).length === 0 &&   // the same rules as in the form
       activities.every((activity) => isActivity(activity, trip));
   } catch (error) {

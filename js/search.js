@@ -45,20 +45,24 @@ async function search() {
   drawSearch();
 
   try {
-    const famous = findFamous(text);
-    const cities = await searchCities(text);
+    const places = await findPlaces(text);
     if (state.search.text !== text) return;   // too late: another search has started since
-
-    // Famous places come first. A city that is also in that list is not shown twice.
-    const others = cities.filter((city) => !famous.some((place) =>
-      place.name === city.name && place.country === city.country && Math.abs(place.latitude - city.latitude) < 1));
-    state.search.results = [...famous, ...others];
+    state.search.results = places;
     state.search.status = "success";
   } catch (error) {
     if (state.search.text !== text) return;
     state.search.status = "error";
   }
   drawSearch();
+}
+
+// All places with this name. Famous places come first. A city that is also in that list is not shown twice.
+export async function findPlaces(text) {
+  const famous = findFamous(text);
+  const cities = await searchCities(text);
+  const others = cities.filter((city) => !famous.some((place) =>
+    place.name === city.name && place.country === city.country && Math.abs(place.latitude - city.latitude) < 1));
+  return [...famous, ...others];
 }
 
 // ---------- Drawing the results ----------

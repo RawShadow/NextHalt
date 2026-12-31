@@ -831,6 +831,11 @@ option {
   letter-spacing: -0.02em;
 }
 
+/* The same amount for one person, close below */
+.each {
+  margin: -0.4rem 0 1.1rem;
+}
+
 .spend-bar {
   display: flex;
   gap: 3px;
@@ -1415,6 +1420,7 @@ option {
 
 .panel-stack {
   display: grid;
+  grid-template-columns: minmax(0, 1fr);   /* a long trip has many small days, and they must not make the column wider */
   gap: 40px;
 }
 
@@ -1623,6 +1629,38 @@ dialog[open] {
 
 .field {
   align-content: start;   /* fields side by side stay in line when one of them has a message */
+}
+
+/* Places below a field, while somebody types (see place-field.js) */
+.suggestions:not(:empty) {
+  display: grid;
+  gap: 2px;
+  margin-top: 0.4rem;
+  padding: 0.35rem;
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  font-size: var(--small);
+}
+
+.suggestions button {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: 0 0.6rem;
+  width: 100%;
+  min-height: 44px;
+  align-content: center;
+  padding: 0.3rem 0.65rem;
+  border-radius: 10px;
+  text-align: left;
+}
+
+.suggestions button:hover {
+  background: var(--inset);
+}
+
+.suggestions b {
+  font-size: var(--normal);
 }
 
 /* A short message at the bottom of the window */
