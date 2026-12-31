@@ -12,6 +12,8 @@ import "./itinerary.js";   // these four only listen to clicks and to our own ev
 import "./trips.js";
 import "./favourites.js";
 import "./compare.js";
+import "./world.js";
+import "./travel.js";
 
 const app = document.querySelector(".app");
 
@@ -71,19 +73,22 @@ document.addEventListener("tripchange", drawSavedData);
 document.addEventListener("favouritechange", drawSavedData);
 
 function drawSavedData() {
-  const { trips, favourites } = state;
+  const { trips, favourites, homeCity } = state;
   document.querySelector("#saved-data").textContent =
-    `${countText(trips.length, "trip")} and ${countText(favourites.length, "favourite")} on this device.`;
-  deleteButton.disabled = trips.length + favourites.length === 0;
+    `${countText(trips.length, "trip")} and ${countText(favourites.length, "favourite")} on this device.` +
+    (homeCity ? ` Your trips start in ${homeCity.name}.` : "");
+  deleteButton.disabled = trips.length + favourites.length === 0 && homeCity === null;
 }
 
 deleteButton.addEventListener("click", () => {
-  const { trips, favourites, tripId } = state;   // kept for Undo
-  replaceData([], [], null);
-  showToast("All trips and favourites deleted", () => replaceData(trips, favourites, tripId));
+  const { trips, favourites, tripId, homeCity } = state;   // kept for Undo
+  replaceData([], [], null, null);
+  showToast("All trips and favourites deleted", () => replaceData(trips, favourites, tripId, homeCity));
 });
 
-function replaceData(trips, favourites, tripId) {
+function replaceData(trips, favourites, tripId, homeCity) {
+  state.homeCity = homeCity;
+  save("home", homeCity);
   state.trips = trips;
   state.favourites = favourites;
   openTrip(tripId);        // sends "tripchange"

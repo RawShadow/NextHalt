@@ -109,7 +109,7 @@ const isText = (value) => typeof value === "string";
 const isDay = (text) => new Date(text + "T12:00Z").toISOString().slice(0, 10) === text;
 const isTime = (text) => new Date(`2027-01-01T${text}Z`).toISOString().slice(11, 16) === text;
 
-function isCity(city) {
+export function isCity(city) {
   timeIn(city.timezone);   // fails when there is no such time zone
   return [city.name, city.region, city.country, city.countryCode, city.timezone].every(isText) &&
     Number.isFinite(city.latitude) && Number.isFinite(city.longitude) &&

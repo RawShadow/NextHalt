@@ -25,21 +25,27 @@
 .buttons,
 .pill,
 .next-halt,
-#trip-weather .buttons,
 #travel {
   display: none !important;
 }
 
 .layout,
 .itinerary-columns,
-.side-panels {
+.panel-stack {
   display: block;
   max-width: none;
   padding: 0;
 }
 
-/* Nothing floats on a sheet of paper */
+/* Nothing floats on a sheet of paper, and no colour is still fading in when the printing starts */
+html,
+body {
+  background: #ffffff;
+}
+
+.app,
 .app * {
+  transition: none !important;
   text-shadow: none !important;
   box-shadow: none !important;
 }
@@ -74,16 +80,19 @@
   break-inside: avoid;
 }
 
-.day-block .panel-head {
+.day-block .panel-head,
+#trip-weather h3 {
   break-after: avoid;
 }
 
-/* Browsers leave out colours to save ink. The metro line keeps them. */
+/* Browsers leave out colours to save ink. The metro line and the weather keep them. */
 .line-down li::before,
 .stop-dot,
 .category i,
 .spend-bar i,
-.spend-list i {
+.spend-list i,
+.day-weather i,
+.trip-days li {
   print-color-adjust: exact;
 }
 
@@ -97,7 +106,13 @@
   text-decoration: none;
 }
 
-.budget {
+.trip-days {
+  grid-auto-flow: row;
+  grid-template-columns: repeat(10, 1fr);   /* paper can't scroll, so long trips get more rows */
+}
+
+.budget,
+#trip-weather {
   margin-top: 8mm;
   padding-top: 6mm;
   border-top: 1px solid #000000;

@@ -1,0 +1,148 @@
+/* "Getting there" and "Where to stay", below the itinerary (see travel.js) */
+
+/* The field and its button share one line. A message goes below them. */
+.home-form {
+  display: grid;
+  grid-template-columns: minmax(0, 18rem) auto;
+  align-items: end;
+  gap: 0.6rem;
+  margin-top: 1rem;
+}
+
+.home-form .message {
+  grid-column: 1 / -1;
+  font-size: var(--small);
+}
+
+.home-line {
+  display: flex;
+  align-items: center;
+  gap: 1rem;
+  margin-top: 0.8rem;
+}
+
+#travel-note:not(:empty) {
+  margin-top: 1.1rem;
+}
+
+/* ---------- The ways to travel ---------- */
+
+/* Two next to each other if there is room, otherwise one below the other */
+.ways:not(:empty) {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 290px), 1fr));
+  gap: 14px;
+  margin-top: 1.1rem;
+}
+
+.way h3,
+.way .panel-head b {
+  font-size: var(--strong);
+  font-weight: 700;
+  line-height: 1.25;
+}
+
+.way .panel-head b {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.way .meter {
+  margin: 0.7rem 0 0.8rem;
+}
+
+.way {
+  padding: 1.1rem 1.1rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 18px;
+}
+
+/* The suggestion is filled, like a stop in the itinerary */
+.way.best {
+  border-color: transparent;
+  background: var(--inset);
+}
+
+/* On the box, the grey of a button or a bar would not be seen */
+.way.best :is(.button, .meter) {
+  background-color: var(--panel);
+}
+
+.way.best .button:hover {
+  background-color: color-mix(in srgb, var(--text) 16%, var(--panel));
+}
+
+.way-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.4rem 1rem;
+}
+
+.way-links .button {
+  min-height: 44px;
+  margin-left: auto;   /* stays on the right, also when there is no link */
+}
+
+/* As tall as a button, so a finger hits it easily */
+.way-links a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  min-height: 44px;
+  font-weight: 600;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.way-links .icon,
+.stay .icon {
+  width: 17px;
+  height: 17px;
+}
+
+/* While loading: only the grey lines, without the frame of a panel */
+.ways .loading {
+  padding: 0;
+  border: 0;
+  background-color: transparent;
+  background-position: 0 0.8rem, 0 3.4rem;
+  background-size: 7rem 1.7rem, 100% 1rem, 0 0;
+  box-shadow: none;
+}
+
+#ways .loading::before {
+  content: none;   /* no splashes or snow in the middle of the panel */
+}
+
+/* ---------- Where to stay ---------- */
+
+.stay {
+  margin-top: 1.7rem;
+  padding-top: 1.5rem;
+  border-top: 1px solid var(--border);
+}
+
+.stay p {
+  margin-top: 0.6rem;
+}
+
+.stay .button {
+  gap: 0.5rem;
+  margin-top: 1rem;
+  padding-block: 0.6rem;
+  line-height: 1.25;
+  text-align: center;
+  text-decoration: none;
+}
+
+.travel-credits {
+  max-width: 65ch;
+  margin-top: 1.5rem;
+  font-size: var(--small);
+}
+
+.travel-credits a {
+  color: inherit;
+}

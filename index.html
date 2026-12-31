@@ -14,6 +14,9 @@
   <link rel="stylesheet" href="css/weather.css">
   <link rel="stylesheet" href="css/scenery.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/trip-weather.css">
+  <link rel="stylesheet" href="css/world.css">
+  <link rel="stylesheet" href="css/travel.css">
   <link rel="stylesheet" href="css/print.css" media="print">
   <script type="module" src="js/app.js"></script>
 </head>
@@ -224,20 +227,55 @@
           </div>
         </div>
         <div class="itinerary-columns">
-          <section class="panel">
-            <div class="filters" id="filters">
-              <div class="days" id="day-filter" role="group" aria-label="Day"></div>
-              <select id="category-filter" aria-label="Category">
-                <option value="">All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option>
-                <option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option>
-              </select>
-            </div>
-            <ol id="plan"></ol>
-          </section>
-          <div class="side-panels">
+          <div class="panel-stack">
+            <section class="panel">
+              <div class="filters" id="filters">
+                <div class="days" id="day-filter" role="group" aria-label="Day"></div>
+                <select id="category-filter" aria-label="Category">
+                  <option value="">All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option>
+                  <option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option>
+                </select>
+              </div>
+              <ol id="plan"></ol>
+            </section>
+            <!-- The journey and a place to sleep (see travel.js) -->
+            <section class="panel" id="travel" hidden>
+              <h2>Getting there</h2>
+              <form class="home-form" id="home-form" novalidate>
+                <label class="field"><span>From</span><input name="home" maxlength="60" placeholder="Your city" autocomplete="off"></label>
+                <button class="button">Find</button>
+                <p class="message" data-error="home" role="alert"></p>
+              </form>
+              <div class="home-line" id="home-line">
+                <p>From <b></b></p>
+                <button class="pill" data-action="change-home">Change</button>
+              </div>
+              <p id="travel-note" role="status"></p>
+              <ul class="ways" id="ways"></ul>
+              <div class="stay" id="stay">
+                <h2>Where to stay</h2>
+                <p></p>
+                <p class="soft uncounted">The journey is not counted yet. Enter your city above.</p>
+                <a class="button" target="_blank" rel="noopener"><span></span><svg class="icon" aria-hidden="true"><use href="images/icons.svg#leave"/></svg></a>
+              </div>
+              <p class="soft travel-credits">All prices are rough estimates. Those for the journey are for one person, there and back. The links open live prices and routes in a new tab. Not every place has a station or an airport. Roads by <a href="https://project-osrm.org/">OSRM</a>, © <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>.</p>
+            </section>
+          </div>
+          <div class="panel-stack">
             <section class="panel budget" hidden></section>
-            <section class="panel" id="trip-weather" hidden></section>
-            <section class="panel" id="travel" hidden></section>
+            <section class="panel" id="trip-weather" hidden>
+              <h2>Weather on your dates</h2>
+              <p class="soft weather-source" role="status"></p>
+              <button class="button" data-action="retry-trip-weather">Try again</button>
+              <div class="trip-weather-result">
+                <p class="trip-range"></p>
+                <p class="wet-days"></p>
+                <ol class="trip-days"></ol>
+                <h3>What to pack</h3>
+                <ul class="packing-list"></ul>
+                <p class="soft weather-credit">Weather data by <a href="https://open-meteo.com/">Open-Meteo.com</a></p>
+              </div>
+            </section>
           </div>
         </div>
       </section>
@@ -491,6 +529,19 @@
   </li>
 </template>
 
+<!-- Trips: one way to travel, such as the train -->
+<template id="way-card">
+  <li class="way">
+    <div class="panel-head"><h3></h3><b></b></div>
+    <div class="panel-head"><p class="soft time"></p><p class="soft share"></p></div>
+    <div class="meter"><i></i></div>
+    <div class="way-links">
+      <a target="_blank" rel="noopener"><span></span><svg class="icon" aria-hidden="true"><use href="images/icons.svg#leave"/></svg></a>
+      <button class="button quiet" data-action="add-way">Add to trip</button>
+    </div>
+  </li>
+</template>
+
 <!-- Trips: the budget, on the dashboard and beside the itinerary -->
 <template id="budget-content">
   <div>
@@ -597,6 +648,17 @@
   <div class="mist"></div>
   <div class="rain"><i></i><i></i></div>
   <div class="snow"><i></i><i></i><i></i></div>
+</template>
+
+<!-- Trips: the weather. One day in the panel, the label next to a day of the itinerary, and one thing to pack. -->
+<template id="trip-day">
+  <li><b></b><svg class="icon" aria-hidden="true"><use/></svg><span class="screen-reader-only"></span><span class="high"></span><span class="low"></span></li>
+</template>
+<template id="day-weather">
+  <span class="day-weather" role="img"><i><svg class="icon"><use/></svg></i><b></b><span></span><small></small></span>
+</template>
+<template id="packing-line">
+  <li><b></b><span class="soft"></span></li>
 </template>
 
 </body>

@@ -1,0 +1,155 @@
+/* NextHalt: the weather on the dates of a trip, and what to pack (see trip-weather.js) */
+
+/* ---------- The panel ---------- */
+
+.weather-source,
+.weather-credit {
+  font-size: var(--small);
+}
+
+.weather-source {
+  margin-top: 0.4rem;
+}
+
+#trip-weather > .button {
+  margin-top: 1.1rem;
+}
+
+/* The two most important numbers. They look like the amount in the budget panel above. */
+.trip-range {
+  margin-top: 1.3rem;
+  font-size: 2.5rem;
+  font-weight: 800;
+  font-stretch: 110%;
+  line-height: 1;
+  letter-spacing: -0.02em;
+}
+
+.wet-days {
+  margin-top: 0.5rem;
+  font-size: var(--strong);
+  font-weight: 600;
+}
+
+/* Seven days fit next to each other. A longer trip scrolls sideways, like the forecast on phones. */
+.trip-days {
+  display: grid;
+  grid-auto-flow: column;
+  grid-auto-columns: minmax(41px, 1fr);
+  gap: 6px;
+  margin-top: 1.4rem;
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.trip-days li {
+  position: relative;
+  display: grid;
+  justify-items: center;
+  align-content: start;
+  gap: 0.3rem;
+  padding: 0.7rem 0 0.6rem;
+  border-radius: 14px;
+  text-align: center;
+  line-height: 1.2;
+  color: var(--on-day);
+  background: var(--day);
+}
+
+.trip-days b {
+  font-size: var(--small);
+  font-weight: 500;
+  font-stretch: 90%;
+}
+
+.trip-days .high {
+  font-weight: 700;
+}
+
+.trip-days .low {
+  font-size: var(--small);
+}
+
+/* ---------- What to pack ---------- */
+
+#trip-weather h3 {
+  margin-top: 1.7rem;
+  font-size: var(--strong);
+  font-weight: 700;
+}
+
+.packing-list {
+  margin-top: 0.4rem;
+}
+
+.packing-list li {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0 0.8rem;
+  padding: 0.5rem 0;
+}
+
+.packing-list li + li {
+  border-top: 1px solid var(--border);
+}
+
+.packing-list b {
+  font-weight: 600;
+}
+
+.packing-list span {
+  font-size: var(--small);
+}
+
+.weather-credit {
+  margin-top: 1.2rem;
+}
+
+.weather-credit a {
+  color: inherit;
+}
+
+/* ---------- The label next to a day of the itinerary ---------- */
+
+.day-weather {
+  display: inline-flex;
+  align-items: center;
+  align-self: center;
+  gap: 0.45rem;
+  margin-right: auto;   /* stays next to the day, and the costs go to the right */
+  font-size: var(--small);
+  color: var(--text-soft);
+}
+
+.day-weather b {
+  font-weight: 700;
+  color: var(--text);
+}
+
+.day-weather small {
+  font-size: inherit;
+}
+
+/* The icon stands in a small circle with the colour of its weather, so a yellow sun is easy to see on a white panel */
+.day-weather i {
+  display: grid;
+  place-items: center;
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  color: var(--on-day);
+  background: var(--day);
+}
+
+.day-weather .icon {
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 760px) {
+  .day-block h2 {
+    flex-basis: 100%;   /* the weather and the costs share the line below */
+  }
+}

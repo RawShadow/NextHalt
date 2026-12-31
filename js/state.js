@@ -34,11 +34,21 @@ export const state = {
 
   favourites: [],                        // cities with a star, each with the weather last seen there
 
+  homeCity: null,                        // the city where the visitor's trips start, or null
+
+  // The journey to the open trip: "loading", "success" or "error". The key says which journey it is.
+  // After success it also holds the exchange rate for rupees and the ways to travel.
+  travel: { status: "loading", key: "" },
+
   otherCity: null,                       // the city to compare with the one on the dashboard, or null
 
   // The two halves of the Compare screen. Each has a city and a status of its own: "empty",
   // "loading", "success" or "error". After success it also holds the weather and the money.
-  sides: [{ status: "empty" }, { status: "empty" }]
+  sides: [{ status: "empty" }, { status: "empty" }],
+
+  // The weather on the dates of the open trip: "empty" without a trip, "loading", "success" or "error".
+  // "question" holds the city and the dates it was asked for. After success there are also the days.
+  tripWeather: { status: "empty", question: "" }
 };
 
 // ---------- The open trip ----------

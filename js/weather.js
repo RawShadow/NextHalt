@@ -42,7 +42,7 @@ const conditions = {
   99: { label: "Storm with heavy hail", look: "storm" }
 };
 
-const icons = { sunny: "sunny", dull: "cloudy", fog: "cloudy", rain: "rainy", snow: "snowy", storm: "storm" };
+export const icons = { sunny: "sunny", dull: "cloudy", fog: "cloudy", rain: "rainy", snow: "snowy", storm: "storm" };
 
 export function conditionOf(code) {
   return conditions[code] ?? { label: "Unknown weather", look: "dull" };

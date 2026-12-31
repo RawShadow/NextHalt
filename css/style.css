@@ -203,7 +203,7 @@ textarea {
   background: none;
 }
 
-.search input::placeholder {
+input::placeholder {
   color: var(--text-soft);
   opacity: 1;
 }
@@ -1413,7 +1413,7 @@ option {
   gap: 40px;
 }
 
-.side-panels {
+.panel-stack {
   display: grid;
   gap: 40px;
 }
@@ -1677,6 +1677,15 @@ dialog[open] {
 
   .itinerary-columns {
     grid-template-columns: minmax(0, 1fr);
+  }
+
+  /* One column: the two stacks disappear, and all panels share one list. The budget comes before the journey. */
+  .panel-stack {
+    display: contents;
+  }
+
+  #travel {
+    order: 1;
   }
 }
 

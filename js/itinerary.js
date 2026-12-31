@@ -3,6 +3,7 @@ import { state, currentTrip, tripChanged } from "./state.js";
 import { checkActivity } from "./validation.js";
 import { copyTemplate, fillForm, focusOn, noticeCard, readForm, showErrors, showToast } from "./ui.js";
 import { colourOf, totalOf } from "./budget.js";
+import { dayWeather } from "./trip-weather.js";
 import {
   countdownText, countText, dateIn, dayText, daysBetween, moneyText, numberText, rangeText, shortDayText, toNumber
 } from "./utils.js";
@@ -70,6 +71,14 @@ function showForm(id) {
   showErrors(form, []);
   showOverlap();
   dialog.showModal();
+}
+
+// Opens the pop-up for a new activity that is partly filled in (see travel.js).
+// Only the times are missing, so the cursor waits there.
+export function suggestActivity(values) {
+  showForm();
+  fillForm(form, values);
+  form.elements.start.focus();
 }
 
 form.addEventListener("submit", (event) => {
@@ -195,6 +204,7 @@ function emptyCard() {
 function dayBlock(activities) {
   const block = copyTemplate("day-block");
   block.querySelector("h2").textContent = dayText(activities[0].date);
+  block.querySelector("h2").after(dayWeather(activities[0].date));   // stays hidden until the weather is known
   block.querySelector("p").textContent = sumText(activities);
   block.querySelector("ol").append(...activities.map(stopCard));
   return block;

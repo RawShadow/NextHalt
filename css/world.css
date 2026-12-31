@@ -1,0 +1,26 @@
+/* "Right now around the world" on the Search screen. The cards look like the favourites (style.css),
+   only taller, so there is more picture to see. */
+#world .favourite,
+#world .loading {
+  height: 100%;
+  min-height: 232px;
+}
+
+#world .right-now {
+  margin-top: -0.45rem;   /* close under the country, where the sky is still calm */
+  font-size: var(--normal);
+  font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 4px var(--chip), 0 0 8px var(--chip), 0 0 20px var(--chip);   /* small letters need a closer edge than the name */
+}
+
+/* In a narrow window three cards in a row leave no room: the sun would sit behind the words */
+@media (min-width: 761px) and (max-width: 1100px) {
+  #world {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* The glow of the sun is smaller, so it stays clear of the third line */
+#world [data-weather="sunny"] > .sun {
+  width: 104px;
+}

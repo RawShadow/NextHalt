@@ -2,7 +2,7 @@
 // LocalStorage only stores text. JSON turns our lists and objects into text, and back again.
 import { state, favouritesChanged, tripChanged } from "./state.js";
 import { currencies } from "./countries.js";
-import { isFavourite, isTrip } from "./validation.js";
+import { isCity, isFavourite, isTrip } from "./validation.js";
 import { showToast } from "./ui.js";
 
 // All projects on the same web address share one storage, so our names start with "nexthalt-"
@@ -69,6 +69,7 @@ state.favourites = loadList("favourites", isFavourite);
 state.tripId = load("last-trip", (id) => id === null || typeof id === "string", null);
 state.theme = load("theme", (theme) => ["auto", "light", "dark"].includes(theme), "auto");
 state.homeCurrency = load("currency", (code) => currencies.includes(code), "INR");
+state.homeCity = load("home", (city) => city === null || isCity(city), null);
 
 if (isDamaged) showToast("Some saved data was damaged and had to be left out");
 
