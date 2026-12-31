@@ -96,7 +96,7 @@ export function drawWeather() {
     week.replaceChildren(...loadingCards(7));
   } else if (weather.status === "error") {
     write("condition", "No weather right now");
-    week.replaceChildren(noticeCard("Weather information could not be loaded", "Check your internet connection, then try again.", true));
+    week.replaceChildren(noticeCard("Weather information could not be loaded", "Check your internet connection, then try again.", "retry", "Try again"));
   } else {
     write("condition", conditionOf(weather.code).label);
     drawForecast(weather.days);

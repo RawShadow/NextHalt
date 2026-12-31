@@ -134,48 +134,11 @@
             <ol class="week" id="week"></ol>
           </section>
 
-          <!-- Budget summary -->
-          <section class="panel narrow budget">
-            <div class="panel-head">
-              <h2>Paris in March</h2>
-              <p class="soft">41% of budget used</p>
-            </div>
-            <p class="amount-left">₹88,500 left</p>
-            <div class="spend-bar" role="img" aria-label="₹61,500 of ₹1,50,000 spent">
-              <i style="--colour: var(--accommodation); width: 18.7%"></i>
-              <i style="--colour: var(--food); width: 5.6%"></i>
-              <i style="--colour: var(--transportation); width: 4.4%"></i>
-              <i style="--colour: var(--activities); width: 8.3%"></i>
-              <i style="--colour: var(--shopping); width: 4%"></i>
-            </div>
-            <ul class="spend-list">
-              <li style="--colour: var(--accommodation)"><i></i>Accommodation<b>₹28,000</b></li>
-              <li style="--colour: var(--food)"><i></i>Food<b>₹8,400</b></li>
-              <li style="--colour: var(--transportation)"><i></i>Transportation<b>₹6,600</b></li>
-              <li style="--colour: var(--activities)"><i></i>Activities<b>₹12,500</b></li>
-              <li style="--colour: var(--shopping)"><i></i>Shopping<b>₹6,000</b></li>
-            </ul>
-            <dl class="budget-figures">
-              <div><dt>Budget</dt><dd>₹1,50,000</dd></div>
-              <div><dt>Spent</dt><dd>₹61,500</dd></div>
-              <div><dt>Daily average</dt><dd>₹12,300</dd></div>
-            </dl>
-          </section>
+          <!-- The budget of the open trip (see budget.js) -->
+          <section class="panel narrow budget" hidden></section>
 
-          <!-- Next day of the trip, drawn as a metro line. --next is the colour of the following stop. -->
-          <section class="panel wide next-day">
-            <div class="panel-head">
-              <h2>Thursday 11 March</h2>
-              <p class="soft">4 stops, ₹12,000</p>
-            </div>
-            <ol class="line-across">
-              <li style="--colour: var(--transportation); --next: var(--activities)"><time>08:00</time><i class="stop-dot"></i><h3>Train into the city</h3><p class="soft">Gare du Nord</p><b>₹1,200</b></li>
-              <li style="--colour: var(--activities); --next: var(--food)"><time>10:00</time><i class="stop-dot"></i><h3>Eiffel Tower</h3><p class="soft">Champ de Mars</p><b>₹2,800</b></li>
-              <li style="--colour: var(--food); --next: var(--shopping)"><time>13:30</time><i class="stop-dot"></i><h3>Lunch in Le Marais</h3><p class="soft">Rue des Rosiers</p><b>₹2,000</b></li>
-              <li style="--colour: var(--shopping)"><time>16:00</time><i class="stop-dot"></i><h3>Galeries Lafayette</h3><p class="soft">Boulevard Haussmann</p><b>₹6,000</b></li>
-            </ol>
-            <div class="buttons"><button class="button" data-go="itinerary">Open itinerary</button></div>
-          </section>
+          <!-- The next day of the trip as a metro line, or an invitation to plan one (see drawNextDay) -->
+          <section class="panel wide" id="next-day"></section>
 
           <!-- Currency converter. currency.js fills the dropdowns, the result and the messages. -->
           <section class="panel narrow converter">
@@ -229,55 +192,10 @@
       <section class="screen" id="trips" hidden>
         <div class="screen-title">
           <h1>Saved trips</h1>
-          <p>3 trips on this device</p>
+          <p id="trip-count" role="status"></p>
         </div>
-        <div class="trip-list">
-          <article class="card trip" data-weather="sunset">
-            <div class="scene"></div>
-            <h2>Paris in March</h2>
-            <p>Paris, France<br>10 to 14 March 2027</p>
-            <footer>
-              <div class="panel-head"><b>₹88,500 left</b><span>41% used</span></div>
-              <div class="meter"><i style="width: 41%"></i></div>
-              <div class="buttons">
-                <button class="button" data-go="itinerary">Open</button>
-                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
-                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-              </div>
-            </footer>
-          </article>
-          <article class="card trip" data-weather="snow">
-            <div class="scene"></div>
-            <h2>New year in Manali</h2>
-            <p>Manali, India<br>30 December to 3 January</p>
-            <footer>
-              <div class="panel-head"><b>₹4,800 left</b><span>88% used</span></div>
-              <div class="meter"><i style="width: 88%"></i></div>
-              <div class="buttons">
-                <button class="button" data-go="itinerary">Open</button>
-                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
-                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-              </div>
-            </footer>
-          </article>
-          <article class="card trip" data-weather="sunny">
-            <div class="scene"></div>
-            <h2>Goa long weekend</h2>
-            <p>Panjim, India<br>23 to 26 January 2027</p>
-            <footer>
-              <div class="panel-head"><b>₹11,600 left</b><span>61% used</span></div>
-              <div class="meter"><i style="width: 61%"></i></div>
-              <div class="buttons">
-                <button class="button" data-go="itinerary">Open</button>
-                <button class="round-button" data-open="trip-dialog" aria-label="Edit trip"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                <button class="round-button" aria-label="Duplicate trip"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
-                <button class="round-button" aria-label="Delete trip"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-              </div>
-            </footer>
-          </article>
-          <button class="panel new-trip" data-open="trip-dialog">
+        <div class="trip-list" id="trip-list">
+          <button class="panel new-trip" data-action="add-trip">
             <span class="round-button"><svg class="icon"><use href="images/icons.svg#plus"/></svg></span>
             Plan a new trip
           </button>
@@ -322,101 +240,25 @@
       <!-- ==================== Itinerary ==================== -->
       <section class="screen" id="itinerary" hidden>
         <div class="screen-title">
-          <h1>Paris in March</h1>
-          <p>10 to 14 March 2027</p>
-          <button class="button" data-open="activity-dialog">Add activity</button>
+          <h1 id="trip-name">Itinerary</h1>
+          <p id="trip-dates"></p>
+          <div class="buttons" id="trip-buttons">
+            <button class="button quiet" data-action="edit-trip">Edit trip</button>
+            <button class="button" data-action="add-activity">Add activity</button>
+          </div>
         </div>
         <div class="itinerary-columns">
           <section class="panel">
-            <div class="filters">
-              <button class="pill" aria-pressed="false">All days</button>
-              <button class="pill" aria-pressed="false">Wed 10</button>
-              <button class="pill" aria-pressed="true">Thu 11</button>
-              <button class="pill" aria-pressed="false">Fri 12</button>
-              <button class="pill" aria-pressed="false">Sat 13</button>
-              <button class="pill" aria-pressed="false">Sun 14</button>
-              <select aria-label="Category">
-                <option>All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option>
+            <div class="filters" id="filters">
+              <div class="days" id="day-filter" role="group" aria-label="Day"></div>
+              <select id="category-filter" aria-label="Category">
+                <option value="">All categories</option><option>Sightseeing</option><option>Food</option><option>Shopping</option>
                 <option>Adventure</option><option>Transport</option><option>Hotel</option><option>Other</option>
               </select>
             </div>
-            <div class="panel-head">
-              <h2>Thursday 11 March</h2>
-              <p class="soft">3 stops, ₹6,200</p>
-            </div>
-            <ol class="line-down">
-              <li style="--colour: var(--transportation); --next: var(--activities)">
-                <div class="times"><time>08:00</time><time>09:00</time></div>
-                <i class="stop-dot"></i>
-                <div class="stop">
-                  <h3>Train into the city</h3>
-                  <p class="cost">₹1,200</p>
-                  <p class="soft">Gare du Nord</p>
-                  <p class="soft category"><i></i>Transport</p>
-                  <div class="buttons">
-                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-                  </div>
-                </div>
-              </li>
-              <li style="--colour: var(--activities); --next: var(--activities)">
-                <div class="times"><time>10:00</time><time>12:00</time></div>
-                <i class="stop-dot"></i>
-                <div class="stop">
-                  <h3>Eiffel Tower</h3>
-                  <p class="cost">₹2,800</p>
-                  <p class="soft">Champ de Mars</p>
-                  <p class="soft category"><i></i>Sightseeing</p>
-                  <div class="buttons">
-                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-                  </div>
-                </div>
-              </li>
-              <li style="--colour: var(--activities)">
-                <div class="times"><time>11:00</time><time>13:00</time></div>
-                <i class="stop-dot"></i>
-                <div class="stop">
-                  <h3>Louvre Museum</h3>
-                  <p class="cost">₹2,200</p>
-                  <p class="soft">Rue de Rivoli</p>
-                  <p class="soft category"><i></i>Sightseeing</p>
-                  <div class="buttons">
-                    <button class="round-button" data-open="activity-dialog" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
-                    <button class="round-button" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
-                  </div>
-                  <p class="message"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#alert"/></svg>Overlaps with Eiffel Tower, 10:00 to 12:00</p>
-                </div>
-              </li>
-            </ol>
+            <ol id="plan"></ol>
           </section>
-
-          <section class="panel budget">
-            <div class="panel-head">
-              <h2>Budget</h2>
-              <p class="soft">41% used</p>
-            </div>
-            <p class="amount-left">₹88,500 left</p>
-            <div class="spend-bar" role="img" aria-label="₹61,500 of ₹1,50,000 spent">
-              <i style="--colour: var(--accommodation); width: 18.7%"></i>
-              <i style="--colour: var(--food); width: 5.6%"></i>
-              <i style="--colour: var(--transportation); width: 4.4%"></i>
-              <i style="--colour: var(--activities); width: 8.3%"></i>
-              <i style="--colour: var(--shopping); width: 4%"></i>
-            </div>
-            <ul class="spend-list">
-              <li style="--colour: var(--accommodation)"><i></i>Accommodation<b>₹28,000</b></li>
-              <li style="--colour: var(--food)"><i></i>Food<b>₹8,400</b></li>
-              <li style="--colour: var(--transportation)"><i></i>Transportation<b>₹6,600</b></li>
-              <li style="--colour: var(--activities)"><i></i>Activities<b>₹12,500</b></li>
-              <li style="--colour: var(--shopping)"><i></i>Shopping<b>₹6,000</b></li>
-            </ul>
-            <dl class="budget-figures">
-              <div><dt>Budget</dt><dd>₹1,50,000</dd></div>
-              <div><dt>Spent</dt><dd>₹61,500</dd></div>
-              <div><dt>Daily average</dt><dd>₹12,300</dd></div>
-            </dl>
-          </section>
+          <section class="panel budget" hidden></section>
         </div>
       </section>
 
@@ -455,7 +297,7 @@
           <div class="setting">
             <div>
               <h2>Home currency</h2>
-              <p class="soft">Used for new trips and the converter.</p>
+              <p class="soft">For new trips and the converter. A trip keeps its own currency.</p>
             </div>
             <select id="home-currency" data-currencies aria-label="Home currency"></select>
           </div>
@@ -500,19 +342,20 @@
   <dialog class="panel" id="activity-dialog" aria-labelledby="activity-title">
     <h2 id="activity-title">Add activity</h2>
     <form class="form" id="activity-form" method="dialog" novalidate>
-      <label class="field full"><span>Title</span><input name="title"></label>
-      <label class="field full"><span>Location</span><input name="location"></label>
-      <label class="field third"><span>Date</span><input type="date" name="date"></label>
-      <label class="field third time"><span>Starts</span><input type="time" name="start"></label>
-      <label class="field third time"><span>Ends</span><input type="time" name="end"></label>
+      <label class="field full"><span>Title</span><input name="title" maxlength="60"><small class="message" data-error="title"></small></label>
+      <label class="field full"><span>Location</span><input name="location" maxlength="60"><small class="message" data-error="location"></small></label>
+      <label class="field third"><span>Date</span><input type="date" name="date"><small class="message" data-error="date"></small></label>
+      <label class="field third time"><span>Starts</span><input type="time" name="start"><small class="message" data-error="start"></small></label>
+      <label class="field third time"><span>Ends</span><input type="time" name="end"><small class="message" data-error="end"></small></label>
       <label class="field half"><span>Category</span>
         <select name="category">
           <option>Sightseeing</option><option>Food</option><option>Shopping</option><option>Adventure</option>
           <option>Transport</option><option>Hotel</option><option>Other</option>
         </select>
       </label>
-      <label class="field half"><span>Cost in INR</span><input name="cost" inputmode="decimal"></label>
-      <label class="field full"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+      <label class="field half"><span id="cost-label">Cost</span><input name="cost" inputmode="decimal" maxlength="15" placeholder="0" autocomplete="off"><small class="message" data-error="cost"></small></label>
+      <label class="field full"><span>Notes</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
+      <p class="message full" id="overlap-line" role="status"></p>
       <div class="buttons full">
         <button type="button" class="button quiet" data-close>Cancel</button>
         <button class="button">Save activity</button>
@@ -523,18 +366,24 @@
   <dialog class="panel" id="trip-dialog" aria-labelledby="trip-title">
     <h2 id="trip-title">Plan a trip</h2>
     <form class="form" id="trip-form" method="dialog" novalidate>
-      <label class="field full"><span>Trip name</span><input name="name"></label>
-      <label class="field half"><span>Start date</span><input type="date" name="startDate"></label>
-      <label class="field half"><span>End date</span><input type="date" name="endDate"></label>
-      <label class="field half"><span>Budget</span><input name="budget" inputmode="decimal"></label>
-      <label class="field half"><span>Currency</span><select name="currency" data-currencies></select></label>
-      <label class="field full"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
+      <label class="field full"><span>Trip name</span><input name="name" maxlength="50"><small class="message" data-error="name"></small></label>
+      <label class="field half"><span>First day</span><input type="date" name="startDate" max="2099-12-31"><small class="message" data-error="startDate"></small></label>
+      <label class="field half"><span>Last day</span><input type="date" name="endDate" max="2099-12-31"><small class="message" data-error="endDate"></small></label>
+      <label class="field half"><span>Budget</span><input name="budget" inputmode="decimal" maxlength="15" autocomplete="off"><small class="message" data-error="budget"></small></label>
+      <label class="field half"><span>Currency</span><select name="currency" data-currencies></select><small class="message" data-error="currency"></small></label>
+      <label class="field full"><span>Notes</span><textarea name="notes" rows="2" maxlength="300"></textarea></label>
       <div class="buttons full">
         <button type="button" class="button quiet" data-close>Cancel</button>
         <button class="button">Save trip</button>
       </div>
     </form>
   </dialog>
+
+  <!-- A short message, such as "Trip saved" (see showToast in ui.js) -->
+  <div class="toast" id="toast" role="status" hidden>
+    <p></p>
+    <button class="button">Undo</button>
+  </div>
 </div>
 
 <!-- Cards that JavaScript copies (see copyTemplate in ui.js) -->
@@ -568,6 +417,114 @@
     <p class="soft"></p>
     <button class="button" data-action="retry">Try again</button>
   </li>
+</template>
+
+<!-- Trips: the card on the Saved trips screen -->
+<template id="trip-card">
+  <article class="card trip">
+    <div class="scene"></div>
+    <h2></h2>
+    <p></p>
+    <footer>
+      <div class="panel-head"><b></b><span></span></div>
+      <div class="meter"><i></i></div>
+      <div class="buttons">
+        <button class="button" data-action="open-trip">Open</button>
+        <button class="round-button" data-action="edit-trip" aria-label="Edit"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+        <button class="round-button" data-action="copy-trip" aria-label="Duplicate"><svg class="icon"><use href="images/icons.svg#copy"/></svg></button>
+        <button class="round-button" data-action="delete-trip" aria-label="Delete"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+      </div>
+    </footer>
+  </article>
+</template>
+
+<!-- Trips: one day of the itinerary, and one stop on its metro line -->
+<template id="day-block">
+  <li class="day-block">
+    <div class="panel-head">
+      <h2></h2>
+      <p class="soft"></p>
+    </div>
+    <ol class="line-down"></ol>
+  </li>
+</template>
+<template id="stop-card">
+  <li>
+    <div class="times"><time></time><time></time></div>
+    <i class="stop-dot"></i>
+    <div class="stop">
+      <h3></h3>
+      <p class="cost"></p>
+      <p class="soft place"></p>
+      <p class="soft category"><i></i><span></span></p>
+      <div class="buttons">
+        <button class="round-button" data-action="edit-activity"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
+        <button class="round-button" data-action="delete-activity"><svg class="icon"><use href="images/icons.svg#trash"/></svg></button>
+      </div>
+      <p class="notes"></p>
+      <p class="message"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#alert"/></svg><span></span></p>
+    </div>
+  </li>
+</template>
+
+<!-- Trips: the budget, on the dashboard and beside the itinerary -->
+<template id="budget-content">
+  <div>
+    <div class="panel-head">
+      <h2></h2>
+      <p class="soft used"></p>
+    </div>
+    <p class="amount-left"></p>
+    <div class="spend-bar" role="img"></div>
+    <ul class="spend-list"></ul>
+    <p class="soft nothing-spent">Nothing spent yet. The cost of every activity is counted here.</p>
+    <dl class="budget-figures">
+      <div><dt>Budget</dt><dd class="total"></dd></div>
+      <div><dt>Spent</dt><dd class="spent"></dd></div>
+      <div><dt>Daily average</dt><dd class="average"></dd></div>
+    </dl>
+  </div>
+</template>
+<template id="spend-line">
+  <li><i></i><span></span><b></b></li>
+</template>
+
+<!-- Trips: what the tile on the dashboard can show. --colour and --next paint the metro line. -->
+<template id="next-day-content">
+  <div class="next-day">
+    <div class="panel-head">
+      <h2></h2>
+      <p class="soft"></p>
+    </div>
+    <ol class="line-across"></ol>
+    <div class="buttons"><button class="button" data-go="itinerary">Open itinerary</button></div>
+  </div>
+</template>
+<template id="small-stop">
+  <li><time></time><i class="stop-dot"></i><h3></h3><p class="soft"></p><b></b></li>
+</template>
+<template id="empty-day">
+  <div class="next-day">
+    <div>
+      <h2>Nothing planned yet</h2>
+      <p class="soft">Add what you want to see, eat and do. The next day of your trip appears here.</p>
+    </div>
+    <ol class="line-across empty-line" aria-hidden="true">
+      <li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li>
+    </ol>
+    <div class="buttons"><button class="button" data-action="add-activity">Add activity</button></div>
+  </div>
+</template>
+<template id="invitation">
+  <div class="next-day">
+    <h2>Plan a trip</h2>
+    <ol class="line-across steps">
+      <li style="--colour: var(--transportation); --next: var(--activities)"><i class="stop-dot"></i><h3>Set dates and a budget</h3><p class="soft">The city above is your destination.</p></li>
+      <li style="--colour: var(--activities); --next: var(--food)"><i class="stop-dot"></i><h3>Add your stops</h3><p class="soft">Sights, meals, trains and hotels, day by day.</p></li>
+      <li style="--colour: var(--food)"><i class="stop-dot"></i><h3>Watch what is left</h3><p class="soft">The budget follows every change.</p></li>
+    </ol>
+    <div class="buttons"><button class="button" data-action="add-trip">Plan a trip</button></div>
+  </div>
 </template>
 
 <!-- One full set of scenery. scene.js copies it, and scenery.css shows only the

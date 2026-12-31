@@ -363,6 +363,7 @@
   --transportation: #009a86;
   --activities: #8a5be0;
   --shopping: #d9417f;
+  --other: #7d8894;
 }
 
 [data-weather="rain"],
@@ -374,6 +375,7 @@
   --transportation: #10ab97;
   --activities: #a27ef0;
   --shopping: #ea5f97;
+  --other: #94a1af;
 }
 
 
@@ -387,7 +389,7 @@
 }
 
 /* Raindrops splash along the top of each panel */
-.app:is([data-weather="rain"], [data-weather="storm"]) .panel:not(dialog)::before {
+.app:is([data-weather="rain"], [data-weather="storm"]) .panel:not(dialog, .panel .notice)::before {
   content: "";
   position: absolute;
   left: 22px;
@@ -403,7 +405,7 @@
 }
 
 /* Snow settles on top of each panel. The mask lets it fade away towards both ends. */
-.app[data-weather="snow"] .panel:not(dialog)::before {
+.app[data-weather="snow"] .panel:not(dialog, .panel .notice)::before {
   content: "";
   position: absolute;
   left: 8px;

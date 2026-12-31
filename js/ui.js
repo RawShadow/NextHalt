@@ -28,13 +28,17 @@ export function copyTemplate(id) {
   return document.getElementById(id).content.firstElementChild.cloneNode(true);
 }
 
-// A card that explains why there is nothing to show.
-// With canRetry, it also gets a "Try again" button.
-export function noticeCard(title, text, canRetry) {
+// A card that explains why there is nothing to show. With an action, it also gets a button:
+// noticeCard("No answer", "Check your connection.", "retry", "Try again")
+export function noticeCard(title, text, action, label) {
   const card = copyTemplate("notice-card");
   card.querySelector("h2").textContent = title;
   card.querySelector("p").textContent = text;
-  card.querySelector("button").hidden = !canRetry;
+
+  const button = card.querySelector("button");
+  button.hidden = action === undefined;
+  button.dataset.action = action;
+  button.textContent = label;
   return card;
 }
 
@@ -43,6 +47,20 @@ export function loadingCards(count) {
   const cards = [];
   for (let i = 0; i < count; i++) cards.push(copyTemplate("loading-card"));
   return cards;
+}
+
+// ---------- Forms ----------
+
+// The values of all fields that have a name: { title: "Eiffel Tower", date: "2027-03-11", … }
+export function readForm(form) {
+  const values = {};
+  form.querySelectorAll("[name]").forEach((field) => (values[field.name] = field.value.trim()));
+  return values;
+}
+
+// The other way round: writes values into the fields with the same names. All other fields become empty.
+export function fillForm(form, values) {
+  form.querySelectorAll("[name]").forEach((field) => (field.value = values[field.name] ?? ""));
 }
 
 // Writes each message below its field and moves the cursor to the first wrong field.
@@ -57,3 +75,25 @@ export function showErrors(form, errors) {
 
   if (errors.length > 0) form.elements[errors[0].field].focus();
 }
+
+// ---------- Short messages at the bottom of the page ----------
+
+const toast = document.querySelector("#toast");
+const undoButton = toast.querySelector("button");
+let toastTimer;
+let undoLast;   // the function that takes the last change back
+
+// "Trip saved". With an undo function, it also gets an Undo button and stays longer.
+export function showToast(text, undo) {
+  undoLast = undo;
+  undoButton.hidden = undo === undefined;
+  toast.querySelector("p").textContent = text;
+  toast.hidden = false;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => (toast.hidden = true), undo ? 8000 : 3500);
+}
+
+undoButton.addEventListener("click", () => {
+  undoLast();
+  toast.hidden = true;
+});

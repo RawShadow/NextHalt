@@ -1,5 +1,5 @@
 // Starts the app and handles the buttons, the theme and the settings.
-import { state } from "./state.js";
+import { state, tripChanged } from "./state.js";
 import { showScreen } from "./ui.js";
 import { showLook, pickLook, drawCard } from "./scene.js";
 import { timeIn } from "./utils.js";
@@ -7,6 +7,8 @@ import { drawSearch } from "./search.js";
 import { drawWeather, drawTime, drawScene } from "./weather.js";
 import { drawCurrency } from "./currency.js";
 import { showFirstCity } from "./location.js";
+import "./itinerary.js";   // these two only listen to clicks and to "tripchange"
+import "./trips.js";
 
 const app = document.querySelector(".app");
 
@@ -37,7 +39,6 @@ document.addEventListener("click", (event) => {
 
   if (button.dataset.go) showScreen(button.dataset.go);
   if (button.dataset.themeChoice) showTheme(button.dataset.themeChoice);
-  if (button.dataset.open) document.getElementById(button.dataset.open).showModal();
   if ("close" in button.dataset) button.closest("dialog").close();
 });
 
@@ -55,6 +56,7 @@ document.querySelector("#look-select").addEventListener("change", (event) => {
 // ---------- Start ----------
 
 document.querySelectorAll(".card").forEach(drawCard);
+tripChanged();   // draws everything about trips: at the start there are none
 // Until the weather arrives, guess: a clear day of 20 degrees from 6 to 6, and night after that.
 // Without a time zone, timeIn gives the visitor's own clock.
 showLook(pickLook("sunny", 20, timeIn(), "06:00", "18:00"));

@@ -44,6 +44,40 @@ export function dateText(date) {
   return new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
 }
 
+// "2027-03-11" becomes "Thursday 11 March"
+export function dayText(date) {
+  return new Date(date + "T12:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+}
+
+// "10 to 14 March 2027". The month and the year appear once when both dates share them.
+export function rangeText(first, last) {
+  if (first === last) return dateText(first);
+  if (first.slice(0, 7) === last.slice(0, 7)) return `${Number(first.slice(8))} to ${dateText(last)}`;
+  if (first.slice(0, 4) === last.slice(0, 4)) return `${dateText(first).slice(0, -5)} to ${dateText(last)}`;
+  return `${dateText(first)} to ${dateText(last)}`;
+}
+
+// All days from the first to the last: ["2027-03-10", "2027-03-11", …].
+// Dates in this form can be compared like words: alphabetical order is also time order.
+export function daysBetween(first, last) {
+  const days = [];
+  for (let day = first; day <= last; day = dayAfter(day)) days.push(day);
+  return days;
+}
+
+// Works with noon in world time (Z), so a clock change can never move it to another day
+function dayAfter(day) {
+  const date = new Date(day + "T12:00Z");
+  date.setUTCDate(date.getUTCDate() + 1);
+  return date.toISOString().slice(0, 10);
+}
+
+// Today's date in a time zone, such as "2026-12-30". Sweden writes dates exactly this way.
+// Without a time zone, it is the visitor's own date.
+export function dateIn(timezone) {
+  return new Date().toLocaleDateString("sv-SE", { timeZone: timezone });
+}
+
 // "08:42" becomes 522, the minutes since midnight
 export function minutes(time) {
   const [hours, mins] = time.split(":").map(Number);

@@ -270,6 +270,13 @@ button {
   overflow-wrap: anywhere;   /* a very long name breaks in two instead of leaving its box */
 }
 
+/* The user can type any name. A very long word breaks in two instead of leaving its box. */
+.panel :is(h2, h3, p, b, dd),
+.toast p {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
 /* Numbers that stand in a column: every digit gets the same width, so they line up */
 .spend-list b,
 .budget-figures dd,
@@ -422,6 +429,15 @@ select {
   resize: vertical;
 }
 
+.field [aria-invalid="true"] {
+  box-shadow: inset 0 0 0 2px #e07b00;
+}
+
+.field .message {
+  font-size: var(--small);
+  line-height: 1.3;
+}
+
 /* Two small triangles draw the arrow on every dropdown */
 select {
   width: auto;
@@ -485,6 +501,16 @@ option {
   border-radius: 999px;
   color: var(--on-chip);
   background: var(--chip);
+}
+
+/* A quiet button stands directly on the picture here, so it looks like the small label next to it */
+.screen-title .quiet {
+  color: var(--on-chip);
+  background: var(--chip);
+}
+
+.screen-title .quiet:hover {
+  background: color-mix(in srgb, var(--chip) 84%, var(--on-chip));
 }
 
 /* ---------- Picture cards: a small scene with text on top ---------- */
@@ -607,6 +633,16 @@ option {
 .wide { grid-column: span 7; }
 .narrow { grid-column: span 5; }
 
+/* Without a trip there is no budget. "dense" moves the converter up into the empty place,
+   and the invitation to plan a trip gets a row of its own. */
+.tiles.no-trip {
+  grid-auto-flow: dense;
+}
+
+.no-trip #next-day {
+  grid-column: 1 / -1;
+}
+
 /* ---------- Seven-day forecast ---------- */
 
 .forecast {
@@ -653,7 +689,8 @@ option {
   display: block;
 }
 
-.week .notice {
+/* A notice inside another panel is just a grey box */
+.panel .notice {
   border: 0;
   background: var(--inset);
   box-shadow: none;
@@ -742,7 +779,7 @@ option {
 
 .amount-left {
   margin: 0.9rem 0 1.1rem;
-  font-size: min(3.9rem, 13.5cqi);
+  font-size: min(3.9rem, 13.5cqi, calc(165cqi / var(--letters)));
   font-weight: 800;
   font-stretch: 110%;
   line-height: 1;
@@ -788,8 +825,8 @@ option {
 }
 
 .budget-figures {
-  display: grid;
-  grid-template-columns: repeat(3, auto);
+  display: flex;
+  flex-wrap: wrap;   /* very large amounts go to the next line */
   justify-content: space-between;
   gap: 0.4rem 1rem;
   margin-top: 1.7rem;
@@ -812,9 +849,14 @@ option {
   font-weight: 600;
 }
 
+.nothing-spent {
+  margin-top: 1.4rem;
+}
+
 /* ---------- Next day, drawn left to right ---------- */
 
 .next-day {
+  height: 100%;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -882,6 +924,30 @@ option {
   right: -13px;
   height: 8px;
   background: linear-gradient(90deg, var(--colour) 50%, var(--next) 50%);
+}
+
+/* A trip without activities: a grey line that waits for its stops */
+.empty-line {
+  --colour: color-mix(in srgb, var(--text) 18%, var(--panel));
+  --next: var(--colour);
+}
+
+.empty-line li {
+  height: 60px;
+}
+
+/* The invitation to plan a trip: three stops, without times above them */
+.steps {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+
+.empty-line li:not(:last-child)::before,
+.steps li:not(:last-child)::before {
+  top: calc(0.8rem + 9px);
+}
+
+.steps p {
+  margin: 0.2rem 0 0;
 }
 
 /* ---------- Currency converter ---------- */
@@ -1090,6 +1156,7 @@ option {
   font-size: var(--strong);
   font-weight: 700;
   line-height: 1.35;
+  white-space: pre-line;   /* the place and the dates are two lines */
 }
 
 .trip footer {
@@ -1207,11 +1274,21 @@ option {
   gap: 40px;
 }
 
-.filters {
+.filters,
+.days {
   display: flex;
   flex-wrap: wrap;
   gap: 0.6rem;
-  margin-bottom: 1.6rem;
+}
+
+.filters {
+  margin-bottom: 1.8rem;
+}
+
+.day-block + .day-block {
+  margin-top: 1.4rem;
+  padding-top: 1.6rem;
+  border-top: 1px solid var(--border);
 }
 
 .filters select {
@@ -1299,6 +1376,16 @@ option {
   flex-wrap: nowrap;
 }
 
+.stop .notes {
+  grid-column: 1 / -1;
+  margin-top: 0.4rem;
+  white-space: pre-line;   /* keeps the line breaks that were typed */
+}
+
+.stop .notes:empty {
+  display: none;
+}
+
 .stop .message {
   grid-column: 1 / -1;
   justify-self: start;
@@ -1374,6 +1461,39 @@ dialog[open] {
   grid-template-columns: repeat(6, minmax(0, 1fr));
   gap: 1rem;
   margin-top: 1.2rem;
+}
+
+.field {
+  align-content: start;   /* fields side by side stay in line when one of them has a message */
+}
+
+/* A short message at the bottom of the window */
+.toast {
+  position: fixed;
+  bottom: 24px;
+  left: 50%;
+  z-index: 40;
+  display: flex;
+  align-items: center;
+  gap: 1.2rem;
+  width: max-content;
+  max-width: calc(100vw - 24px);
+  padding: 0.5rem 0.55rem 0.5rem 1.4rem;
+  border-radius: 999px;
+  font-weight: 600;
+  color: #ffffff;
+  background: #131c27;
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.16), 0 18px 34px -16px rgb(0 0 0 / 0.8);
+  translate: -50% 0;
+  animation: rise 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+
+.toast p {
+  padding: 0.65rem 0;
+}
+
+.toast p:has(+ [hidden]) {
+  padding-right: 0.85rem;   /* no Undo button on the right */
 }
 
 .full { grid-column: 1 / -1; }
@@ -1472,6 +1592,11 @@ dialog[open] {
 
   .screen-title .button {
     min-height: 44px;
+  }
+
+  .screen-title .buttons {
+    grid-column: 1 / -1;   /* two buttons get a row of their own */
+    justify-content: flex-start;
   }
 
   /* Dashboard: name, place, temperature, then the facts */
@@ -1576,6 +1701,51 @@ dialog[open] {
     width: 8px;
     height: 100%;
     background: linear-gradient(var(--colour) 50%, var(--next) 50%);
+  }
+
+  .steps li,
+  .empty-line li {
+    grid-template-columns: 26px minmax(0, 1fr);
+  }
+
+  .steps h3,
+  .steps p {
+    grid-column: 2;
+  }
+
+  .steps li:not(:last-child)::before,
+  .empty-line li:not(:last-child)::before {
+    top: 13px;
+    left: 9px;
+  }
+
+  .empty-line li:nth-child(n + 3) {
+    display: none;   /* two grey stops are enough on a phone */
+  }
+
+  .toast {
+    bottom: 100px;   /* above the menu bar */
+  }
+
+  /* The days scroll sideways, like the forecast */
+  .days {
+    flex-wrap: nowrap;
+    margin-inline: -1.2rem;
+    padding-inline: 1.2rem;
+    overflow-x: auto;
+    scrollbar-width: none;
+  }
+
+  .days .pill {
+    flex: none;
+  }
+
+  .filters {
+    display: grid;
+  }
+
+  .filters select {
+    justify-self: start;
   }
 
   /* Itinerary: times move above each card */

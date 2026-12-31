@@ -24,8 +24,32 @@ export const state = {
 
   // The converter. "idle" has a note that says what to do. "loading", "success" and "error"
   // have the amount and both currencies, and after success also the rate and its date.
-  currency: { status: "idle", note: "Choose a city or a currency" }
+  currency: { status: "idle", note: "Choose a city or a currency" },
+
+  trips: [],                             // the user's own trips, each with its activities
+  tripId: null,                          // the trip that is open, or null
+  filters: { date: "", category: "" }    // what the itinerary shows. "" means all.
 };
+
+// ---------- The open trip ----------
+
+// The trip that is open, or undefined when there is none
+export function currentTrip() {
+  return state.trips.find((trip) => trip.id === state.tripId);
+}
+
+// Opens a trip, or closes it with null. The itinerary starts again with all days and categories.
+export function openTrip(id) {
+  state.tripId = id;
+  state.filters = { date: "", category: "" };
+  tripChanged();
+}
+
+// Sends an event of our own, called "tripchange". Every part of the page that shows trips
+// listens to it and draws itself again. So a change is never forgotten anywhere.
+export function tripChanged() {
+  document.dispatchEvent(new Event("tripchange"));
+}
 
 // The first city when the visitor's own city is not known, so the dashboard is never empty
 export const paris = {

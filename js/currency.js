@@ -1,5 +1,5 @@
 // The currency converter on the dashboard (Feature 5).
-import { state } from "./state.js";
+import { state, currentTrip } from "./state.js";
 import { getRate } from "./api.js";
 import { currencies, currencyOf } from "./countries.js";
 import { checkConversion } from "./validation.js";
@@ -61,14 +61,18 @@ home.addEventListener("change", () => {
   if (state.destination !== null) followCity(state.destination);
 });
 
-// A new city brings its own currency
+// A new city brings its own currency. On the other side is the budget of the open trip,
+// or the home currency when no trip is open.
 export function followCity(city) {
-  const local = currencyOf(city.countryCode);
-  const sameAsHome = local === state.homeCurrency;
-  from.value = state.homeCurrency;
-  to.value = local === undefined || sameAsHome ? "" : local;
+  const trip = currentTrip();
+  if (trip) amount.value = numberText(trip.budget);
+  from.value = trip ? trip.currency : state.homeCurrency;
 
-  if (sameAsHome) {
+  const local = currencyOf(city.countryCode);
+  const isSame = local === from.value;
+  to.value = local === undefined || isSame ? "" : local;
+
+  if (isSame) {
     wait(`${city.name} uses ${local} too. Choose another currency to convert.`);
   } else if (checkConversion(amount.value, from.value, to.value).length > 0) {
     wait("Complete the form, then press Convert");

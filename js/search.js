@@ -1,5 +1,5 @@
 // Searching for a city and choosing one (Features 1 to 3).
-import { state } from "./state.js";
+import { state, openTrip } from "./state.js";
 import { searchCities } from "./api.js";
 import { findFamous } from "./famous.js";
 import { showScreen, copyTemplate, noticeCard, loadingCards } from "./ui.js";
@@ -71,10 +71,10 @@ export function drawSearch() {
     list.replaceChildren(...loadingCards(3));
   } else if (status === "error") {
     summary.textContent = "The search didn't work";
-    list.replaceChildren(noticeCard("No answer from the city search", "Check your internet connection, then try again.", true));
+    list.replaceChildren(noticeCard("No answer from the city search", "Check your internet connection, then try again.", "retry", "Try again"));
   } else if (status === "success" && results.length === 0) {
     summary.textContent = "No destinations found";
-    list.replaceChildren(noticeCard(`Nothing matches “${text}”`, "Check the spelling, or try the nearest big city.", false));
+    list.replaceChildren(noticeCard(`Nothing matches “${text}”`, "Check the spelling, or try the nearest big city."));
   } else if (status === "success") {
     summary.textContent = results.length === 1 ? `1 place matches “${text}”` : `${results.length} places match “${text}”`;
     list.replaceChildren(...results.map(resultCard));
@@ -137,9 +137,13 @@ export function resetSearch(message) {
   drawSearch();
 }
 
-// Changes the city, but stays on the screen that is open
-export function showCity(city) {
+// Changes the city, but stays on the screen that is open. A trip opens with it:
+// the one with this tripId, or else a trip that goes to this city, or else none.
+export function showCity(city, tripId) {
+  const trip = state.trips.find(({ destination }) =>
+    destination.name === city.name && destination.region === city.region && destination.country === city.country);
   state.destination = city;
+  openTrip(tripId ?? trip?.id ?? null);
   drawDestination();
   loadWeather();      // both requests start now. Neither waits for the other.
   followCity(city);
