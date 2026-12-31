@@ -63,10 +63,11 @@ home.addEventListener("change", () => {
   if (state.destination !== null) followCity(state.destination);
 });
 
-// A new city brings its own currency. On the other side is the budget of the open trip,
-// or the home currency when no trip is open.
-export function followCity(city) {
+// A new city brings its own currency. On the other side is the home currency.
+// When a trip is open, the converter works with the city and the budget of that trip.
+export function followCity(newCity) {
   const trip = currentTrip();
+  const city = trip ? trip.destination : newCity;
   if (trip) amount.value = numberText(trip.budget);
   from.value = trip ? trip.currency : state.homeCurrency;
 

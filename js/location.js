@@ -1,27 +1,32 @@
-// Where the visitor is: for the first city on the page, and for a button on the Search screen.
+// Where the visitor is: for the first city on the page, and for the buttons on the dashboard and the Search screen.
 import { state, currentTrip, paris } from "./state.js";
 import { getPlace } from "./api.js";
 import { chooseCity, resetSearch, showCity } from "./search.js";
+import { showToast } from "./ui.js";
 
 const input = document.querySelector("#search-input");
-let fallback = paris;   // shown when the visitor's own city takes too long
+let fallback = null;   // the visitor's position, while its name is still on its way
 
-// The page opens the way it was left: with the last trip, when one was open.
-// Otherwise it asks for the visitor's city. The visitor may never answer the browser's question,
-// so the page waits 1.5 seconds at most.
+// The dashboard opens with the visitor's city. The trip that was open last stays open.
+// The visitor may never answer the browser's question, so the page waits 1.5 seconds at most.
 export function showFirstCity() {
-  const trip = currentTrip();
-  if (trip) {
-    showCity(trip.destination, trip.id);
-    return;
-  }
   setTimeout(showFallback, 1500);
   locate(showCity, showFallback);
 }
 
+// Without a position: the city where the visitor's trips start, or else the open trip's city, or else Paris
 function showFallback() {
-  if (state.destination === null) showCity(fallback);
+  if (state.destination !== null) return;
+  const trip = currentTrip();
+  showCity(fallback ?? state.homeCity ?? trip?.destination ?? paris, trip?.id);
 }
+
+// Back to the visitor's own city, for example after looking at a trip
+document.querySelector("#here-button").addEventListener("click", () => {
+  resetSearch("");
+  showToast("Finding your location…");
+  locate(showCity, () => showToast("Your browser didn't share your location"));
+});
 
 document.querySelector("#location-button").addEventListener("click", () => {
   resetSearch("Finding your location…");

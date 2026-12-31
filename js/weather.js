@@ -2,7 +2,7 @@
 import { state, currentFavourite, currentTrip, favouritesChanged, tripChanged } from "./state.js";
 import { getWeather } from "./api.js";
 import { copyTemplate, loadingCards, noticeCard } from "./ui.js";
-import { degreesText, percentText, timeIn, weekday } from "./utils.js";
+import { degreesText, isSamePlace, percentText, timeIn, weekday } from "./utils.js";
 import { pickLook, showDaylight, showLook, showTrain } from "./scene.js";
 
 const week = document.querySelector("#week");
@@ -169,7 +169,7 @@ function rememberLook() {
   const trip = currentTrip();
   const favourite = currentFavourite();
 
-  if (trip && trip.look !== look) {
+  if (trip && isSamePlace(trip.destination, state.destination) && trip.look !== look) {
     trip.look = look;
     tripChanged();
   }

@@ -1,5 +1,5 @@
 // Searching for a city and choosing one (Features 1 to 3).
-import { state, openTrip } from "./state.js";
+import { state, currentTrip, openTrip } from "./state.js";
 import { searchCities } from "./api.js";
 import { findFamous } from "./famous.js";
 import { showScreen, copyTemplate, noticeCard, loadingCards } from "./ui.js";
@@ -148,10 +148,12 @@ export function resetSearch(message) {
 
 // Changes the city, but stays on the screen that is open. A trip opens with it:
 // the one with this tripId, or else a trip that goes to this city, or else none.
+// The visitor's own city is where they are, not where they want to go. So the open trip stays open.
 export function showCity(city, tripId) {
+  const openId = city.isHere ? currentTrip()?.id : undefined;
   const trip = state.trips.find((one) => isSamePlace(one.destination, city));
   state.destination = city;
-  openTrip(tripId ?? trip?.id ?? null);
+  openTrip(tripId ?? openId ?? trip?.id ?? null);
   drawDestination();
   loadWeather();      // both requests start now. Neither waits for the other.
   followCity(city);
@@ -166,6 +168,7 @@ function drawDestination() {
   name.style.setProperty("--letters", city.name.length);   // long names get smaller lettering
 
   document.querySelector("#city-region").textContent = placeText(city);
+  document.querySelector("#here-button").hidden = city.isHere === true;
   document.querySelector("#coordinates").textContent = coordinatesText(city);
   document.querySelector("#timezone").textContent = city.timezone.replaceAll("_", " ");
 
