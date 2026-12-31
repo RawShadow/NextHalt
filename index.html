@@ -14,6 +14,7 @@
   <link rel="stylesheet" href="css/weather.css">
   <link rel="stylesheet" href="css/scenery.css">
   <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/print.css" media="print">
   <script type="module" src="js/app.js"></script>
 </head>
 <body>
@@ -140,8 +141,8 @@
           <!-- The budget of the open trip (see budget.js) -->
           <section class="panel narrow budget" hidden></section>
 
-          <!-- The next day of the trip as a metro line, or an invitation to plan one (see drawNextDay) -->
-          <section class="panel wide" id="next-day"></section>
+          <!-- The next stops of the trip as a metro line, or an invitation to plan one (see drawNextStops) -->
+          <section class="panel wide" id="next-stops"></section>
 
           <!-- Currency converter. currency.js fills the dropdowns, the result and the messages. -->
           <section class="panel narrow converter">
@@ -185,6 +186,9 @@
 
         <h2 class="section-title">Your favourites</h2>
         <ul class="favourites" id="favourites"></ul>
+
+        <h2 class="section-title" id="world-title" hidden>Right now around the world</h2>
+        <ul class="favourites" id="world"></ul>
       </section>
 
       <!-- ==================== Saved trips ==================== -->
@@ -204,36 +208,8 @@
       <!-- ==================== Compare ==================== -->
       <section class="screen" id="compare" hidden>
         <h1 class="screen-reader-only">Compare two cities</h1>
-        <div class="compare-cards">
-          <article class="card" data-weather="sunny">
-            <div class="scene"></div>
-            <h2>Paris</h2>
-            <p class="temperature">14°</p>
-            <p class="condition">Clear sky</p>
-            <dl>
-              <div><dt>Local time</dt><dd>12:30</dd></div>
-              <div><dt>Timezone</dt><dd>Europe/Paris</dd></div>
-              <div><dt>Rain</dt><dd>0%</dd></div>
-              <div><dt>Week, low to high</dt><dd>-2° to 15°</dd></div>
-              <div><dt>₹10,000 becomes</dt><dd>€100.91</dd></div>
-              <div><dt>Coordinates</dt><dd>48.85, 2.35</dd></div>
-            </dl>
-          </article>
-          <article class="card" data-weather="night">
-            <div class="scene"></div>
-            <h2>Tokyo</h2>
-            <p class="temperature">8°</p>
-            <p class="condition">Clear sky</p>
-            <dl>
-              <div><dt>Local time</dt><dd>20:30</dd></div>
-              <div><dt>Timezone</dt><dd>Asia/Tokyo</dd></div>
-              <div><dt>Rain</dt><dd>0%</dd></div>
-              <div><dt>Week, low to high</dt><dd>-2° to 16°</dd></div>
-              <div><dt>₹10,000 becomes</dt><dd>¥17,453</dd></div>
-              <div><dt>Coordinates</dt><dd>35.69, 139.69</dd></div>
-            </dl>
-          </article>
-        </div>
+        <!-- compare.js replaces the two halves -->
+        <div class="compare-cards" id="compare-cards"><article></article><article></article></div>
       </section>
 
       <!-- ==================== Itinerary ==================== -->
@@ -242,6 +218,7 @@
           <h1 id="trip-name">Itinerary</h1>
           <p id="trip-dates"></p>
           <div class="buttons" id="trip-buttons">
+            <button class="button quiet" data-action="print">Print</button>
             <button class="button quiet" data-action="edit-trip">Edit trip</button>
             <button class="button" data-action="add-activity">Add activity</button>
           </div>
@@ -257,7 +234,11 @@
             </div>
             <ol id="plan"></ol>
           </section>
-          <section class="panel budget" hidden></section>
+          <div class="side-panels">
+            <section class="panel budget" hidden></section>
+            <section class="panel" id="trip-weather" hidden></section>
+            <section class="panel" id="travel" hidden></section>
+          </div>
         </div>
       </section>
 
@@ -392,7 +373,10 @@
       <h2></h2>
       <p class="soft"></p>
     </div>
-    <button class="button" data-action="choose">Choose</button>
+    <div class="buttons">
+      <button class="button quiet" data-action="compare">Compare</button>
+      <button class="button" data-action="choose">Choose</button>
+    </div>
   </li>
 </template>
 
@@ -421,6 +405,42 @@
 <!-- A favourite city on the Search screen -->
 <template id="favourite-card">
   <li><button class="card favourite"><span class="scene"></span><strong></strong><span class="country"></span></button></li>
+</template>
+
+<!-- One half of the Compare screen: with a city, and without one -->
+<template id="compare-card">
+  <article class="card">
+    <div class="scene"></div>
+    <div class="side-head">
+      <h2></h2>
+      <div class="place-line">
+        <p class="place"></p>
+        <button class="pill" data-action="compare-other">Change</button>
+      </div>
+      <p class="temperature"></p>
+      <p class="condition" role="status"></p>
+    </div>
+    <footer>
+      <dl>
+        <div><dt>Local time</dt><dd class="local-time"></dd></div>
+        <div><dt>Time zone</dt><dd class="zone"></dd></div>
+        <div><dt>Rain</dt><dd class="rain-chance"></dd></div>
+        <div><dt>Week, low to high</dt><dd class="week-range"></dd></div>
+        <div><dt class="rate-label"></dt><dd class="rate"></dd></div>
+        <div><dt>Position</dt><dd class="position"></dd></div>
+      </dl>
+      <button class="button side-button"></button>
+    </footer>
+  </article>
+</template>
+<template id="compare-empty">
+  <article class="panel compare-empty">
+    <h2></h2>
+    <p class="soft">Search for a city at the top of the page and press Compare.</p>
+    <p class="soft pick-line">Or pick one of your favourites:</p>
+    <div class="buttons picks"></div>
+    <button class="button" data-action="find-city">Find a city</button>
+  </article>
 </template>
 
 <!-- Trips: the card on the Saved trips screen -->
@@ -459,7 +479,7 @@
     <div class="stop">
       <h3></h3>
       <p class="cost"></p>
-      <p class="soft place"></p>
+      <p class="soft place"><a target="_blank" rel="noopener"><svg class="icon" aria-hidden="true"><use href="images/icons.svg#pin"/></svg><span></span></a></p>
       <p class="soft category"><i></i><span></span></p>
       <div class="buttons">
         <button class="round-button" data-action="edit-activity"><svg class="icon"><use href="images/icons.svg#edit"/></svg></button>
@@ -494,8 +514,8 @@
 </template>
 
 <!-- Trips: what the tile on the dashboard can show. --colour and --next paint the metro line. -->
-<template id="next-day-content">
-  <div class="next-day">
+<template id="next-stops-content">
+  <div class="next-stops">
     <div class="panel-head">
       <h2></h2>
       <p class="soft"></p>
@@ -505,13 +525,13 @@
   </div>
 </template>
 <template id="small-stop">
-  <li><time></time><i class="stop-dot"></i><h3></h3><p class="soft"></p><b></b></li>
+  <li><time></time><small class="soft"></small><i class="stop-dot"></i><h3></h3><p class="soft"></p><b></b></li>
 </template>
 <template id="empty-day">
-  <div class="next-day">
+  <div class="next-stops">
     <div>
       <h2>Nothing planned yet</h2>
-      <p class="soft">Add what you want to see, eat and do. The next day of your trip appears here.</p>
+      <p class="soft">Add what you want to see, eat and do. Your next stops appear here.</p>
     </div>
     <ol class="line-across empty-line" aria-hidden="true">
       <li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li><li><i class="stop-dot"></i></li>
@@ -520,7 +540,7 @@
   </div>
 </template>
 <template id="invitation">
-  <div class="next-day">
+  <div class="next-stops">
     <h2>Plan a trip</h2>
     <ol class="line-across steps">
       <li style="--colour: var(--transportation); --next: var(--activities)"><i class="stop-dot"></i><h3>Set dates and a budget</h3><p class="soft">The city above is your destination.</p></li>

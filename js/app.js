@@ -2,15 +2,16 @@
 import { save } from "./storage.js";   // comes first: it fills the state with the saved data
 import { state, favouritesChanged, openTrip, tripChanged } from "./state.js";
 import { showScreen, showToast } from "./ui.js";
-import { showLook, pickLook, drawCard } from "./scene.js";
+import { showLook, pickLook } from "./scene.js";
 import { countText, timeIn } from "./utils.js";
 import { drawSearch } from "./search.js";
 import { drawWeather, drawTime, drawScene } from "./weather.js";
 import { drawCurrency } from "./currency.js";
 import { showFirstCity } from "./location.js";
-import "./itinerary.js";   // these three only listen to clicks and to our own events
+import "./itinerary.js";   // these four only listen to clicks and to our own events
 import "./trips.js";
 import "./favourites.js";
+import "./compare.js";
 
 const app = document.querySelector(".app");
 
@@ -54,6 +55,9 @@ document.querySelector("#theme-button").addEventListener("click", () => {
   chooseTheme(isDark ? "light" : "dark");
 });
 
+// Browsers let you drag links and marked text around. On this page that would only be an accident.
+document.addEventListener("dragstart", (event) => event.preventDefault());
+
 document.querySelector("#look-select").addEventListener("change", (event) => {
   state.preview = event.target.value;
   drawScene();
@@ -88,7 +92,6 @@ function replaceData(trips, favourites, tripId) {
 
 // ---------- Start ----------
 
-document.querySelectorAll(".card").forEach(drawCard);
 drawTheme();
 tripChanged();         // draws everything about trips
 favouritesChanged();   // and about favourites

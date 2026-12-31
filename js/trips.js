@@ -1,12 +1,12 @@
 // Trips: the form to plan one, the cards on the Saved trips screen, and what their buttons do (Feature 10).
 import { state, currentTrip, openTrip, tripChanged } from "./state.js";
 import { checkTrip } from "./validation.js";
-import { copyTemplate, fillForm, readForm, showErrors, showScreen, showToast } from "./ui.js";
+import { copyTemplate, fillForm, focusOn, readForm, showErrors, showScreen, showToast } from "./ui.js";
 import { balanceOf } from "./budget.js";
 import { drawCard } from "./scene.js";
 import { showCity } from "./search.js";
 import { followCity } from "./currency.js";
-import { countText, dateIn, numberText, rangeText, toNumber } from "./utils.js";
+import { countdownText, countText, dateIn, numberText, rangeText, toNumber } from "./utils.js";
 
 const dialog = document.querySelector("#trip-dialog");
 const form = document.querySelector("#trip-form");
@@ -56,6 +56,7 @@ function deleteTrip(id) {
     state.trips.push(deleted);
     tripChanged();
   });
+  focusOn("#toast button");
 }
 
 // ---------- The form ----------
@@ -105,6 +106,7 @@ function addTrip(values) {
   openTrip(trip.id);
   showScreen("itinerary");
   showToast(`${trip.name} saved. Now add your first stop.`);
+  focusOn("#trip-buttons [data-action=add-activity]");
 }
 
 // ---------- The cards ----------
@@ -124,13 +126,17 @@ function drawTrips() {
 function tripCard(trip) {
   const card = copyTemplate("trip-card");
   const { text, percent } = balanceOf(trip);
-  const { name, country } = trip.destination;
+  const { name, country, timezone } = trip.destination;
+  const place = country === "" || country === name ? name : `${name}, ${country}`;
   card.dataset.id = trip.id;
   card.dataset.weather = trip.look;
 
   card.querySelector("h2").textContent = trip.name;
-  card.querySelector("p").textContent =
-    `${country === "" || country === name ? name : `${name}, ${country}`}\n${rangeText(trip.startDate, trip.endDate)}`;
+  card.querySelector("p").textContent = [
+    place,
+    rangeText(trip.startDate, trip.endDate),
+    countdownText(trip.startDate, trip.endDate, dateIn(timezone))
+  ].join("\n");
   card.querySelector("b").textContent = text;
   card.querySelector("span").textContent = `${percent}% used`;
   card.querySelector(".meter i").style.width = Math.min(percent, 100) + "%";

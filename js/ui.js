@@ -79,6 +79,13 @@ export function showErrors(form, errors) {
   if (errors.length > 0) form.elements[errors[0].field].focus();
 }
 
+// Puts the keyboard focus on a button. After a change the old button is often gone, because its card
+// was drawn again, and somebody without a mouse would have to start at the top of the page.
+// The short wait is for a pop-up that is just closing.
+export function focusOn(selector) {
+  setTimeout(() => document.querySelector(selector)?.focus(), 50);
+}
+
 // ---------- Short messages at the bottom of the page ----------
 
 const toast = document.querySelector("#toast");

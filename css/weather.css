@@ -330,8 +330,10 @@
   color-scheme: dark;
 }
 
-/* The theme button replaces only the ground and panel colours. The sky stays. */
-.app[data-theme="dark"] {
+/* The theme button replaces only the ground and panel colours. The sky stays.
+   Cards have the colours of their own weather, so they need the theme as well. */
+.app[data-theme="dark"],
+.app[data-theme="dark"] .card {
   --ground: #1a2834;
   --ground-end: #111b24;
   --panel: #1f2e3b;
@@ -343,7 +345,8 @@
   color-scheme: dark;
 }
 
-.app[data-theme="light"] {
+.app[data-theme="light"],
+.app[data-theme="light"] .card {
   --ground: #cfdae2;
   --ground-end: #e2e9ee;
   --panel: #ffffff;
@@ -384,7 +387,7 @@
 /* White words on the sky get a soft dark edge, so they stay readable when a cloud passes behind them.
    Snow and fog have dark words, which don't need it. */
 .app:not([data-weather="snow"], [data-weather="fog"]) :is(.hero, .screen-title h1),
-.card:not([data-weather="snow"], [data-weather="fog"]) > :is(h2, p, strong, span) {
+.card:not([data-weather="snow"], [data-weather="fog"]) > :is(h2, p, strong, span, .side-head) {
   text-shadow: 0 0 6px var(--chip), 0 0 20px var(--chip);
 }
 

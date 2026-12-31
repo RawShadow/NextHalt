@@ -931,10 +931,12 @@
   --sun-bottom: 62%;
   height: 62%;
   z-index: -1;
+  mask: linear-gradient(#000 88%, transparent);   /* the picture fades into the colour below it */
 }
 
 .favourite .scene {
-  height: 100%;   /* these cards have no white box */
+  height: 100%;   /* these cards have no white box, so the picture goes down to the edge */
+  mask: none;
 }
 
 .card .layer {
@@ -1013,6 +1015,18 @@
 /* Compare has no bridge, so there is no free strip below it */
 .app[data-screen="compare"] .traveller {
   display: none;
+}
+
+/* On Compare, the two cities should catch the eye. A veil in the colour of the ground makes the
+   picture behind them quieter: a bit lighter in light weather, a bit darker in dark weather
+   (light-dark() picks one of its two colours). It fades out before the station begins. */
+.app[data-screen="compare"] > .ground::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: color-mix(in srgb, var(--ground) 72%, light-dark(#ffffff, #000000));
+  opacity: 0.62;
+  mask: linear-gradient(#000 700px, transparent 1000px);
 }
 
 /* The companion of the suitcase: a small moving picture, cut out of the big still one (140 x 125 of its units).

@@ -50,7 +50,8 @@ async function search() {
     if (state.search.text !== text) return;   // too late: another search has started since
 
     // Famous places come first. A city that is also in that list is not shown twice.
-    const others = cities.filter((city) => !famous.some((place) => place.name === city.name && place.country === city.country));
+    const others = cities.filter((city) => !famous.some((place) =>
+      place.name === city.name && place.country === city.country && Math.abs(place.latitude - city.latitude) < 1));
     state.search.results = [...famous, ...others];
     state.search.status = "success";
   } catch (error) {
@@ -93,6 +94,10 @@ function resultCard(city) {
 
   const population = city.population === null ? "" : `. Population ${numberText(city.population)}`;
   card.querySelector("p").textContent = kindText(city) + population;
+
+  // A city can't be compared with itself
+  const isHere = state.destination !== null && isSamePlace(city, state.destination);
+  card.querySelector("[data-action=compare]").hidden = isHere;
   return card;
 }
 

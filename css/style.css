@@ -56,6 +56,30 @@ button {
   outline-offset: 3px;
 }
 
+/* Titles, buttons and scenery can't be marked by accident, and the mouse goes right through all
+   pictures. What somebody may want to copy still works: names, places, notes and amounts.
+   Safari only knows the name with -webkit-. Browsers allow marking in every pop-up again,
+   so dialog is on the list too. */
+.app,
+dialog {
+  -webkit-user-select: none;
+  user-select: none;
+}
+
+img,
+svg {
+  pointer-events: none;
+}
+
+.stop :is(h3, .place, .notes, .cost),
+dd,
+output,
+input,
+textarea {
+  -webkit-user-select: text;
+  user-select: text;
+}
+
 [hidden] {
   display: none !important;
 }
@@ -660,7 +684,7 @@ option {
   grid-auto-flow: dense;
 }
 
-.no-trip #next-day {
+.no-trip #next-stops {
   grid-column: 1 / -1;
 }
 
@@ -876,7 +900,7 @@ option {
 
 /* ---------- Next day, drawn left to right ---------- */
 
-.next-day {
+.next-stops {
   height: 100%;
   display: flex;
   flex-direction: column;
@@ -900,6 +924,11 @@ option {
   font-size: var(--strong);
   font-weight: 700;
   line-height: 1.2;
+}
+
+.line-across small {
+  font-size: var(--small);
+  line-height: 1.3rem;
 }
 
 /* Four stops next to each other: slightly narrower letters keep most names on one line */
@@ -940,7 +969,7 @@ option {
 .line-across li:not(:last-child)::before {
   content: "";
   position: absolute;
-  top: calc(1.5rem + 0.8rem + 9px);   /* time + space below it + 9px: the middle of the dot */
+  top: calc(1.5rem + 1.3rem + 0.8rem + 9px);   /* time + day + space below them + 9px: the middle of the dot */
   left: 13px;
   right: -13px;
   height: 8px;
@@ -1242,24 +1271,70 @@ option {
 
 /* ==================== 8. Compare ==================== */
 
+/* Eleven rows for both cards together: name, place, temperature, condition, six values, button.
+   With subgrid (like in the forecast) each card uses these same rows. So everything stands
+   next to its partner, even when one side needs two lines. */
 .compare-cards {
   display: grid;
   grid-template-columns: 1fr 1fr;
-  gap: 32px;
-  padding-top: 22px;
+  grid-template-rows: auto auto auto 1fr repeat(6, auto) auto;
+  gap: 0 32px;
+  min-height: 806px;
+  padding-top: 56px;
 }
 
+.compare-cards > * {
+  grid-row: 1 / -1;
+}
+
+.compare-cards :is(.card, .side-head, footer, dl) {
+  display: grid;
+  grid-template-rows: subgrid;
+}
+
+.side-head { grid-row: 1 / 5; }               /* the text on the picture */
+.compare-cards footer { grid-row: 5 / -1; }   /* the white box */
+.compare-cards dl { grid-row: 1 / 7; }        /* its first six rows */
+
+/* A fine light or dark line and a soft shadow lift each city off the ground */
 .compare-cards .card {
-  min-height: 680px;
   padding: 2rem 2rem 1.5rem;
+  box-shadow:
+    0 0 0 1.5px light-dark(rgb(16 38 63 / 0.16), rgb(255 255 255 / 0.24)),
+    0 26px 48px -20px rgb(0 0 0 / 0.55);
 }
 
+/* Long names get smaller lettering, like on the dashboard. --space is the width inside one card. */
 .compare-cards h2 {
-  font-size: clamp(3rem, 7.4vw, 6.8rem);
+  --space: calc(min(100vw, 1480px) / 2 - 172px);
+  font-size: min(clamp(3rem, 7.4vw, 6.8rem), calc(var(--space) / (var(--letters) * 0.68)));
+}
+
+.place-line {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.4rem 0.9rem;
+  margin-top: 0.8rem;
+}
+
+.place-line .place {
+  font-size: var(--strong);
+  font-weight: 600;
+}
+
+.place-line .pill {
+  min-height: 40px;
+  color: var(--on-chip);
+  background: var(--chip);
+}
+
+.place-line .pill:hover {
+  background: color-mix(in srgb, var(--chip) 84%, var(--on-chip));
 }
 
 .compare-cards .temperature {
-  margin-top: 1.2rem;
+  margin-top: 1rem;
   font-size: 4.6rem;
   font-weight: 300;
   line-height: 1;
@@ -1272,7 +1347,12 @@ option {
 }
 
 .compare-cards dl {
+  margin: 0;
   padding: 0.5rem 1.3rem;
+}
+
+.side-head {
+  padding-bottom: 1.1rem;
 }
 
 .compare-cards dl div {
@@ -1295,6 +1375,34 @@ option {
   font-weight: 700;
 }
 
+.side-button {
+  width: calc(100% - 2.6rem);
+  margin: 0.4rem 1.3rem 1.2rem;
+}
+
+/* No second city yet */
+.compare-empty {
+  display: grid;
+  align-content: center;
+  justify-items: center;
+  gap: 1rem;
+  text-align: center;
+}
+
+.compare-empty h2 {
+  font-size: 1.9rem;
+  line-height: 1.15;
+  text-wrap: balance;
+}
+
+.compare-empty .picks {
+  justify-content: center;
+}
+
+.compare-empty > .button {
+  margin-top: 0.6rem;
+}
+
 
 /* ==================== 9. Itinerary ==================== */
 
@@ -1302,6 +1410,11 @@ option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) 390px;
   align-items: start;
+  gap: 40px;
+}
+
+.side-panels {
+  display: grid;
   gap: 40px;
 }
 
@@ -1415,6 +1528,20 @@ option {
 
 .stop .notes:empty {
   display: none;
+}
+
+/* The place is a link to the map */
+.stop .place a {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  color: inherit;
+  text-underline-offset: 3px;
+}
+
+.stop .place .icon {
+  width: 17px;
+  height: 17px;
 }
 
 .stop .message {
@@ -1707,9 +1834,11 @@ dialog[open] {
     padding: 0 0 1.4rem;
   }
 
-  .line-across time,
+  .line-across time { grid-area: 1 / 1; }
+  .line-across small { grid-area: 2 / 1; }   /* the day, below the time */
+
   .line-across .stop-dot {
-    grid-row: 1 / 4;
+    grid-area: 1 / 2 / 4;
     margin: 0;
   }
 
@@ -1830,13 +1959,13 @@ dialog[open] {
   }
 
   .compare-cards {
-    gap: 8px;
-    padding-top: 14px;
+    gap: 0 8px;
+    min-height: 716px;
+    padding-top: 30px;
   }
 
   .compare-cards .card {
     --sun-x: 90%;
-    min-height: 620px;
     padding: 1.2rem 0.7rem 0.7rem;
     border-radius: 22px;
   }
@@ -1847,8 +1976,43 @@ dialog[open] {
     height: 42%;
   }
 
+  /* The text covers half of these small pictures. A veil in the colour of the labels keeps it readable. */
+  .compare-cards .scene::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: linear-gradient(var(--chip) 60%, transparent);
+    opacity: 0.55;
+  }
+
+  /* Below 1.25rem a name would be too small to read, so a very long one breaks instead */
   .compare-cards h2 {
-    font-size: 2.35rem;
+    --space: calc(50vw - 43px);
+    font-size: clamp(1.25rem, calc(var(--space) / (var(--letters) * 0.68)), 2.35rem);
+  }
+
+  .place-line {
+    align-content: start;
+    margin-top: 0.5rem;
+  }
+
+  .place-line .place {
+    font-size: var(--small);
+  }
+
+  .side-button {
+    width: calc(100% - 1.6rem);
+    margin: 0.3rem 0.8rem 0.9rem;
+    padding: 0.5rem;
+    line-height: 1.15;
+  }
+
+  .compare-empty {
+    padding: 1.2rem 0.8rem;
+  }
+
+  .compare-empty h2 {
+    font-size: 1.3rem;
   }
 
   .compare-cards .temperature {

@@ -1,0 +1,105 @@
+/* The itinerary on paper or as a PDF: black on white, only what a traveller needs.
+   index.html loads this file with media="print", so it does nothing on the screen. */
+
+@page {
+  margin: 16mm 15mm;
+}
+
+/* Paper is white in every weather and in every theme. The three selectors in a row
+   make this rule stronger than the colours in weather.css. */
+.app[data-weather][data-screen] {
+  --text: #000000;
+  --text-soft: #444444;
+  --panel: #ffffff;
+  --inset: #ffffff;
+  --border: #bbbbbb;
+  --on-sky: #000000;
+  background: none;
+  color: #000000;
+}
+
+.app > :not(.layout),
+.sidebar,
+.halt,
+.filters,
+.buttons,
+.pill,
+.next-halt,
+#trip-weather .buttons,
+#travel {
+  display: none !important;
+}
+
+.layout,
+.itinerary-columns,
+.side-panels {
+  display: block;
+  max-width: none;
+  padding: 0;
+}
+
+/* Nothing floats on a sheet of paper */
+.app * {
+  text-shadow: none !important;
+  box-shadow: none !important;
+}
+
+.panel,
+.panel::before {
+  margin: 0;
+  padding: 0;
+  border: 0;
+  background: none;
+}
+
+.screen-title {
+  display: block;
+  min-height: 0;
+  padding: 0 0 7mm;
+}
+
+.screen-title h1 {
+  font-size: 26pt;
+}
+
+.screen-title p {
+  padding: 2mm 0 0;
+  color: #444444;
+  background: none;
+}
+
+/* A stop is never cut in two by the end of a page, and a day never starts at the very bottom */
+.line-down li,
+.budget {
+  break-inside: avoid;
+}
+
+.day-block .panel-head {
+  break-after: avoid;
+}
+
+/* Browsers leave out colours to save ink. The metro line keeps them. */
+.line-down li::before,
+.stop-dot,
+.category i,
+.spend-bar i,
+.spend-list i {
+  print-color-adjust: exact;
+}
+
+.stop {
+  padding: 2mm 0 3mm;
+  border-bottom: 1px solid #dddddd;
+  border-radius: 0;
+}
+
+.stop .place a {
+  text-decoration: none;
+}
+
+.budget {
+  margin-top: 8mm;
+  padding-top: 6mm;
+  border-top: 1px solid #000000;
+  border-radius: 0;
+}

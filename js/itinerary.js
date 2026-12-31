@@ -1,9 +1,11 @@
 // The activities of the open trip: the form, the filters, overlaps and drawing (Features 6 and 7).
 import { state, currentTrip, tripChanged } from "./state.js";
 import { checkActivity } from "./validation.js";
-import { copyTemplate, fillForm, noticeCard, readForm, showErrors, showToast } from "./ui.js";
+import { copyTemplate, fillForm, focusOn, noticeCard, readForm, showErrors, showToast } from "./ui.js";
 import { colourOf, totalOf } from "./budget.js";
-import { countText, dateIn, dayText, daysBetween, moneyText, numberText, rangeText, toNumber, weekday } from "./utils.js";
+import {
+  countdownText, countText, dateIn, dayText, daysBetween, moneyText, numberText, rangeText, shortDayText, toNumber
+} from "./utils.js";
 
 const dialog = document.querySelector("#activity-dialog");
 const form = document.querySelector("#activity-form");
@@ -46,6 +48,7 @@ document.addEventListener("click", (event) => {
   if (button.dataset.action === "add-activity") showForm();
   if (button.dataset.action === "edit-activity") showForm(id);
   if (button.dataset.action === "delete-activity") deleteActivity(id);
+  if (button.dataset.action === "print") window.print();   // css/print.css turns the page into a plain list
 });
 
 // Opens the pop-up: empty for a new activity, or filled in for editing
@@ -80,10 +83,11 @@ form.addEventListener("submit", (event) => {
   }
 
   values.cost = toNumber(values.cost);
+  const id = editedId ?? String(Date.now());
   if (editedId === undefined) {
-    trip.activities.push({ id: String(Date.now()), ...values });
+    trip.activities.push({ id, ...values });
   } else {
-    trip.activities = trip.activities.map((one) => (one.id === editedId ? { id: editedId, ...values } : one));
+    trip.activities = trip.activities.map((one) => (one.id === id ? { id, ...values } : one));
   }
 
   // Filters must not hide what was just saved
@@ -92,6 +96,7 @@ form.addEventListener("submit", (event) => {
 
   tripChanged();
   showToast(`${values.title} saved`);
+  focusOn(`#plan [data-id="${id}"] [data-action=edit-activity]`);
 });
 
 // Warns while the times are being chosen
@@ -113,6 +118,7 @@ function deleteActivity(id) {
     trip.activities.push(deleted);
     tripChanged();
   });
+  focusOn("#toast button");
 }
 
 // ---------- The filters ----------
@@ -137,7 +143,7 @@ function drawFilters(days) {
     const pill = document.createElement("button");
     pill.className = "pill";
     pill.dataset.day = day;
-    pill.textContent = day === "" ? "All days" : `${weekday(day)} ${Number(day.slice(8))}`;
+    pill.textContent = day === "" ? "All days" : shortDayText(day);
     pill.setAttribute("aria-pressed", day === state.filters.date);
     return pill;
   });
@@ -148,7 +154,7 @@ function drawFilters(days) {
 // ---------- The itinerary screen ----------
 
 document.addEventListener("tripchange", drawItinerary);
-document.addEventListener("tripchange", drawNextDay);
+document.addEventListener("tripchange", drawNextStops);
 
 function drawItinerary() {
   const trip = currentTrip();
@@ -205,7 +211,8 @@ function stopCard(activity, index, list) {
   write("time + time", activity.end);
   write("h3", activity.title);
   write(".cost", moneyText(activity.cost, currentTrip().currency));
-  write(".place", activity.location);
+  write(".place span", activity.location);
+  card.querySelector(".place a").href = mapLink(activity.location);
   write(".category span", activity.category);
   write(".notes", activity.notes);
   card.querySelector("[data-action=edit-activity]").setAttribute("aria-label", `Edit ${activity.title}`);
@@ -217,6 +224,12 @@ function stopCard(activity, index, list) {
   return card;
 }
 
+// Google Maps looks for the place in the city of the trip. Nothing is sent before somebody clicks.
+function mapLink(location) {
+  const place = encodeURIComponent(`${location}, ${currentTrip().destination.name}`);
+  return `https://www.google.com/maps/search/?api=1&query=${place}`;
+}
+
 // The line starts in the colour of this stop and ends in the colour of the next one
 function paintLine(card, activity, next) {
   card.style.setProperty("--colour", colourOf(activity.category));
@@ -225,10 +238,10 @@ function paintLine(card, activity, next) {
 
 // ---------- The tile on the dashboard ----------
 
-// Without a trip: an invitation. Without activities: an empty line. Otherwise the next day with plans.
-function drawNextDay() {
+// Without a trip: an invitation. Without activities: an empty line. Otherwise the next four stops.
+function drawNextStops() {
   const trip = currentTrip();
-  const tile = document.querySelector("#next-day");
+  const tile = document.querySelector("#next-stops");
   document.querySelector(".tiles").classList.toggle("no-trip", !trip);
 
   if (!trip) {
@@ -242,17 +255,17 @@ function drawNextDay() {
     return;
   }
 
-  // The first day from today on. When all of them are over, the last one.
+  // Four stops fit next to each other: the first ones from today on. After the trip, the last ones.
   const sorted = inOrder(trip.activities);
   const today = dateIn(trip.destination.timezone);
-  const day = (sorted.find((activity) => activity.date >= today) ?? sorted.at(-1)).date;
-  const activities = sorted.filter((activity) => activity.date === day);
+  const ahead = sorted.filter((activity) => activity.date >= today);
+  const stops = ahead.length > 0 ? ahead.slice(0, 4) : sorted.slice(-4);
 
-  const content = copyTemplate("next-day-content");
-  content.querySelector("h2").textContent = dayText(day);
-  content.querySelector("p").textContent = sumText(activities);
-  content.querySelector("ol").append(...activities.slice(0, 4).map(smallStop));   // four fit next to each other
-  if (activities.length > 4) content.querySelector("button").textContent = `See all ${activities.length} stops`;
+  const content = copyTemplate("next-stops-content");
+  content.querySelector("h2").textContent = ahead.length > 0 ? "Next stops" : "Last stops";
+  content.querySelector("p").textContent = countdownText(trip.startDate, trip.endDate, today);
+  content.querySelector("ol").append(...stops.map(smallStop));
+  if (sorted.length > stops.length) content.querySelector("button").textContent = `See all ${sorted.length} stops`;
   tile.replaceChildren(content);
 }
 
@@ -260,6 +273,7 @@ function smallStop(activity, index, list) {
   const stop = copyTemplate("small-stop");
   paintLine(stop, activity, list[index + 1]);
   stop.querySelector("time").textContent = activity.start;
+  stop.querySelector("small").textContent = shortDayText(activity.date);
   stop.querySelector("h3").textContent = activity.title;
   stop.querySelector("p").textContent = activity.location;
   stop.querySelector("b").textContent = moneyText(activity.cost, currentTrip().currency);

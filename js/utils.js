@@ -39,6 +39,11 @@ export function coordinatesText(city) {
   return latitude + ", " + longitude;
 }
 
+// -2.4 becomes "−2°", with a real minus sign instead of a hyphen
+export function degreesText(temperature) {
+  return Math.round(temperature).toString().replace("-", "−") + "°";
+}
+
 // 23 becomes "23%". Some places have no rain forecast, then the value is null.
 export function percentText(value) {
   return value === null ? "–" : value + "%";
@@ -52,6 +57,11 @@ export function weekday(date) {
 // "2026-12-29" becomes "29 December 2026"
 export function dateText(date) {
   return new Date(date + "T12:00").toLocaleDateString("en-GB", { day: "numeric", month: "long", year: "numeric" });
+}
+
+// "2027-03-11" becomes "Thu 11"
+export function shortDayText(date) {
+  return `${weekday(date)} ${Number(date.slice(8))}`;
 }
 
 // "2027-03-11" becomes "Thursday 11 March"
@@ -73,6 +83,16 @@ export function daysBetween(first, last) {
   const days = [];
   for (let day = first; day <= last; day = dayAfter(day)) days.push(day);
   return days;
+}
+
+// "Starts in 71 days", "Day 2 of 5" or "This trip is over"
+export function countdownText(firstDay, lastDay, today) {
+  const days = daysBetween(firstDay, lastDay);
+  if (today > lastDay) return "This trip is over";
+  if (today >= firstDay) return `Day ${days.indexOf(today) + 1} of ${days.length}`;
+
+  const wait = daysBetween(today, firstDay).length - 1;
+  return wait === 1 ? "Starts tomorrow" : `Starts in ${wait} days`;
 }
 
 // Works with noon in world time (Z), so a clock change can never move it to another day

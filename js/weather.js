@@ -2,7 +2,7 @@
 import { state, currentFavourite, currentTrip, favouritesChanged, tripChanged } from "./state.js";
 import { getWeather } from "./api.js";
 import { copyTemplate, loadingCards, noticeCard } from "./ui.js";
-import { percentText, timeIn, weekday } from "./utils.js";
+import { degreesText, percentText, timeIn, weekday } from "./utils.js";
 import { pickLook, showDaylight, showLook, showTrain } from "./scene.js";
 
 const week = document.querySelector("#week");
@@ -44,7 +44,7 @@ const conditions = {
 
 const icons = { sunny: "sunny", dull: "cloudy", fog: "cloudy", rain: "rainy", snow: "snowy", storm: "storm" };
 
-function conditionOf(code) {
+export function conditionOf(code) {
   return conditions[code] ?? { label: "Unknown weather", look: "dull" };
 }
 
@@ -81,7 +81,7 @@ export function drawWeather() {
   const loaded = weather.status === "success";
   const write = (id, text) => (document.getElementById(id).textContent = text);
 
-  write("temperature", loaded ? Math.round(weather.temperature) + "°" : "–");
+  write("temperature", loaded ? degreesText(weather.temperature) : "–");
   write("rain-chance", loaded ? percentText(weather.rainChance) : "–");
   write("wind", loaded ? Math.round(weather.wind) + " km/h" : "–");
   write("humidity", loaded ? percentText(weather.humidity) : "–");
@@ -121,8 +121,8 @@ function drawForecast(days) {
     card.querySelector("b").textContent = index === 0 ? "Today" : weekday(day.date);
     card.querySelector("use").setAttribute("href", `images/icons.svg#${icons[look]}`);
     card.querySelector(".day-label").textContent = label;
-    card.querySelector(".high").textContent = Math.round(day.high) + "°";
-    card.querySelector(".low").textContent = Math.round(day.low) + "°";
+    card.querySelector(".high").textContent = degreesText(day.high);
+    card.querySelector(".low").textContent = degreesText(day.low);
     card.querySelector(".day-rain span").textContent = percentText(day.rainChance);
 
     const range = card.querySelector(".range");
@@ -154,19 +154,18 @@ export function drawScene() {
   if (state.preview !== "") {
     showLook(state.preview);
   } else if (state.weather.status === "success") {
-    showLook(lookNow());
+    showLook(lookOf(state.weather, state.destination));
   }
 }
 
-// The look that belongs to the real weather and time in the city
-function lookNow() {
-  const { code, temperature, sunrise, sunset } = state.weather;
-  return pickLook(conditionOf(code).look, temperature, timeIn(state.destination.timezone), sunrise, sunset);
+// The look that belongs to the weather and the time in a city
+export function lookOf({ code, temperature, sunrise, sunset }, city) {
+  return pickLook(conditionOf(code).look, temperature, timeIn(city.timezone), sunrise, sunset);
 }
 
 // The cards of trips and favourites show the weather that was last seen there
 function rememberLook() {
-  const look = lookNow();
+  const look = lookOf(state.weather, state.destination);
   const trip = currentTrip();
   const favourite = currentFavourite();
 

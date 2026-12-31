@@ -32,7 +32,13 @@ export const state = {
   tripId: null,                          // the trip that is open, or null
   filters: { date: "", category: "" },   // what the itinerary shows. "" means all.
 
-  favourites: []                         // cities with a star, each with the weather last seen there
+  favourites: [],                        // cities with a star, each with the weather last seen there
+
+  otherCity: null,                       // the city to compare with the one on the dashboard, or null
+
+  // The two halves of the Compare screen. Each has a city and a status of its own: "empty",
+  // "loading", "success" or "error". After success it also holds the weather and the money.
+  sides: [{ status: "empty" }, { status: "empty" }]
 };
 
 // ---------- The open trip ----------
