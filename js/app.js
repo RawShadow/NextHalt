@@ -108,3 +108,5 @@ drawWeather();
 drawCurrency();
 showFirstCity();
 setInterval(drawTime, 10000);   // every 10 seconds, so the clock is never far behind
+
+window.hasStarted = true;   // everything above worked (see repair.js)

@@ -100,6 +100,7 @@ There is nothing to install and nothing to build.
 index.html        the page and all templates
 css/              weather.css (colours), scenery.css (drawings), style.css (layout), print.css and one file for each extra panel
 js/app.js         start, theme and settings
+js/repair.js      restarts the page when the browser has mixed old and new files after an update
 js/state.js       the state object
 js/api.js         all requests
 js/…              one file for each feature, for example trips.js, itinerary.js, budget.js, compare.js
