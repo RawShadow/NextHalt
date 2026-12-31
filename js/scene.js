@@ -1,6 +1,6 @@
 // The scenery behind the page.
 // A "look" is one word for the weather: sunny, dull, rain, storm, snow, fog, sunset or night.
-import { state, currentTrip, tripChanged } from "./state.js";
+import { state } from "./state.js";
 import { minutes } from "./utils.js";
 import { runFog } from "./fog.js";
 
@@ -25,13 +25,6 @@ function makeLayer(look, address = "") {
 // Changes the weather of the whole page.
 // The new scene fades in on top of the old one, and then the old one is removed.
 export function showLook(look) {
-  // The open trip remembers the weather for its card
-  const trip = currentTrip();
-  if (trip && trip.look !== look) {
-    trip.look = look;
-    tripChanged();
-  }
-
   const oldLayers = mainScene.querySelectorAll(".layer");
   if (oldLayers.length > 0 && look === state.look) return;   // this weather is already showing
 

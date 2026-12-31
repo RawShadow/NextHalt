@@ -1,5 +1,5 @@
 // The weather of the chosen city: loading it, drawing it and setting the scene (Feature 4).
-import { state } from "./state.js";
+import { state, currentFavourite, currentTrip, favouritesChanged, tripChanged } from "./state.js";
 import { getWeather } from "./api.js";
 import { copyTemplate, loadingCards, noticeCard } from "./ui.js";
 import { percentText, timeIn, weekday } from "./utils.js";
@@ -64,6 +64,7 @@ export async function loadWeather() {
     state.weather = { status: "error" };
   }
   drawWeather();
+  if (state.weather.status === "success") rememberLook();
 }
 
 refreshButton.addEventListener("click", loadWeather);
@@ -153,7 +154,28 @@ export function drawScene() {
   if (state.preview !== "") {
     showLook(state.preview);
   } else if (state.weather.status === "success") {
-    const { code, temperature, sunrise, sunset } = state.weather;
-    showLook(pickLook(conditionOf(code).look, temperature, timeIn(state.destination.timezone), sunrise, sunset));
+    showLook(lookNow());
+  }
+}
+
+// The look that belongs to the real weather and time in the city
+function lookNow() {
+  const { code, temperature, sunrise, sunset } = state.weather;
+  return pickLook(conditionOf(code).look, temperature, timeIn(state.destination.timezone), sunrise, sunset);
+}
+
+// The cards of trips and favourites show the weather that was last seen there
+function rememberLook() {
+  const look = lookNow();
+  const trip = currentTrip();
+  const favourite = currentFavourite();
+
+  if (trip && trip.look !== look) {
+    trip.look = look;
+    tripChanged();
+  }
+  if (favourite && favourite.look !== look) {
+    favourite.look = look;
+    favouritesChanged();
   }
 }

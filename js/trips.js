@@ -6,7 +6,7 @@ import { balanceOf } from "./budget.js";
 import { drawCard } from "./scene.js";
 import { showCity } from "./search.js";
 import { followCity } from "./currency.js";
-import { dateIn, numberText, rangeText, toNumber } from "./utils.js";
+import { countText, dateIn, numberText, rangeText, toNumber } from "./utils.js";
 
 const dialog = document.querySelector("#trip-dialog");
 const form = document.querySelector("#trip-form");
@@ -114,7 +114,7 @@ document.addEventListener("tripchange", drawTrips);
 function drawTrips() {
   const count = state.trips.length;
   document.querySelector("#trip-count").textContent =
-    count === 0 ? "You have not created any trips yet" : `${count} ${count === 1 ? "trip" : "trips"} on this device`;
+    count === 0 ? "You have not created any trips yet" : `${countText(count, "trip")} on this device`;
 
   // The id is the time of creation, so the highest one is the newest
   const newestFirst = [...state.trips].sort((a, b) => b.id - a.id);

@@ -1,31 +1,37 @@
 // Starts the app and handles the buttons, the theme and the settings.
-import { state, tripChanged } from "./state.js";
-import { showScreen } from "./ui.js";
+import { save } from "./storage.js";   // comes first: it fills the state with the saved data
+import { state, favouritesChanged, openTrip, tripChanged } from "./state.js";
+import { showScreen, showToast } from "./ui.js";
 import { showLook, pickLook, drawCard } from "./scene.js";
-import { timeIn } from "./utils.js";
+import { countText, timeIn } from "./utils.js";
 import { drawSearch } from "./search.js";
 import { drawWeather, drawTime, drawScene } from "./weather.js";
 import { drawCurrency } from "./currency.js";
 import { showFirstCity } from "./location.js";
-import "./itinerary.js";   // these two only listen to clicks and to "tripchange"
+import "./itinerary.js";   // these three only listen to clicks and to our own events
 import "./trips.js";
+import "./favourites.js";
 
 const app = document.querySelector(".app");
 
 // ---------- Theme ----------
 
 // "auto" lets the weather decide. "light" and "dark" override it.
-function showTheme(theme) {
+function chooseTheme(theme) {
   state.theme = theme;
+  save("theme", theme);
+  drawTheme();
+}
 
-  if (theme === "auto") {
+function drawTheme() {
+  if (state.theme === "auto") {
     app.removeAttribute("data-theme");
   } else {
-    app.dataset.theme = theme;
+    app.dataset.theme = state.theme;
   }
 
   document.querySelectorAll("[data-theme-choice]").forEach((button) => {
-    button.setAttribute("aria-pressed", button.dataset.themeChoice === theme);
+    button.setAttribute("aria-pressed", button.dataset.themeChoice === state.theme);
   });
 }
 
@@ -38,14 +44,14 @@ document.addEventListener("click", (event) => {
   if (!button) return;
 
   if (button.dataset.go) showScreen(button.dataset.go);
-  if (button.dataset.themeChoice) showTheme(button.dataset.themeChoice);
+  if (button.dataset.themeChoice) chooseTheme(button.dataset.themeChoice);
   if ("close" in button.dataset) button.closest("dialog").close();
 });
 
 // The header button switches to the opposite of what is on screen now
 document.querySelector("#theme-button").addEventListener("click", () => {
   const isDark = getComputedStyle(app).colorScheme === "dark";
-  showTheme(isDark ? "light" : "dark");
+  chooseTheme(isDark ? "light" : "dark");
 });
 
 document.querySelector("#look-select").addEventListener("change", (event) => {
@@ -53,10 +59,39 @@ document.querySelector("#look-select").addEventListener("change", (event) => {
   drawScene();
 });
 
+// ---------- Saved data ----------
+
+const deleteButton = document.querySelector("#delete-button");
+
+document.addEventListener("tripchange", drawSavedData);
+document.addEventListener("favouritechange", drawSavedData);
+
+function drawSavedData() {
+  const { trips, favourites } = state;
+  document.querySelector("#saved-data").textContent =
+    `${countText(trips.length, "trip")} and ${countText(favourites.length, "favourite")} on this device.`;
+  deleteButton.disabled = trips.length + favourites.length === 0;
+}
+
+deleteButton.addEventListener("click", () => {
+  const { trips, favourites, tripId } = state;   // kept for Undo
+  replaceData([], [], null);
+  showToast("All trips and favourites deleted", () => replaceData(trips, favourites, tripId));
+});
+
+function replaceData(trips, favourites, tripId) {
+  state.trips = trips;
+  state.favourites = favourites;
+  openTrip(tripId);        // sends "tripchange"
+  favouritesChanged();
+}
+
 // ---------- Start ----------
 
 document.querySelectorAll(".card").forEach(drawCard);
-tripChanged();   // draws everything about trips: at the start there are none
+drawTheme();
+tripChanged();         // draws everything about trips
+favouritesChanged();   // and about favourites
 // Until the weather arrives, guess: a clear day of 20 degrees from 6 to 6, and night after that.
 // Without a time zone, timeIn gives the visitor's own clock.
 showLook(pickLook("sunny", 20, timeIn(), "06:00", "18:00"));

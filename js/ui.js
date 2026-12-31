@@ -36,9 +36,12 @@ export function noticeCard(title, text, action, label) {
   card.querySelector("p").textContent = text;
 
   const button = card.querySelector("button");
-  button.hidden = action === undefined;
-  button.dataset.action = action;
-  button.textContent = label;
+  if (action === undefined) {
+    button.remove();
+  } else {
+    button.dataset.action = action;
+    button.textContent = label;
+  }
   return card;
 }
 

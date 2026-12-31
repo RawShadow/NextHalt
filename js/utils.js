@@ -5,6 +5,16 @@ export function placeText(city) {
   return [city.region, city.country].filter((part) => part !== "").join(", ");
 }
 
+// The same place? The name alone is not enough: there is a Paris in Texas too.
+export function isSamePlace(a, b) {
+  return a.name === b.name && a.region === b.region && a.country === b.country;
+}
+
+// "1 trip" or "3 trips"
+export function countText(count, word) {
+  return `${count} ${count === 1 ? word : word + "s"}`;
+}
+
 // 2138551 becomes "21,38,551", grouped the Indian way
 export function numberText(number) {
   return number.toLocaleString("en-IN");

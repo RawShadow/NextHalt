@@ -105,7 +105,10 @@
           <div class="hero-place">
             <!-- These first words stay until the page knows which city to show (see location.js) -->
             <h1 class="city-name" id="city-name" style="--letters: 5">Hello</h1>
-            <p class="city-region" id="city-region">Finding your location…</p>
+            <div class="city-line">
+              <p class="city-region" id="city-region">Finding your location…</p>
+              <button class="round-button star-button" id="star-button" aria-label="Favourite" aria-pressed="false" hidden><svg class="icon"><use href="images/icons.svg#star"/></svg></button>
+            </div>
             <ul class="facts">
               <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#drop"/></svg>Rain <b id="rain-chance"></b></li>
               <li><svg class="icon" aria-hidden="true"><use href="images/icons.svg#wind"/></svg>Wind <b id="wind"></b></li>
@@ -181,11 +184,7 @@
         <ul class="results" id="results"></ul>
 
         <h2 class="section-title">Your favourites</h2>
-        <div class="favourites">
-          <button class="card favourite" data-weather="night" data-go="dashboard"><span class="scene"></span><strong>Tokyo</strong><span>Japan</span></button>
-          <button class="card favourite" data-weather="sunny" data-go="dashboard"><span class="scene"></span><strong>Panjim</strong><span>Goa, India</span></button>
-          <button class="card favourite" data-weather="rain" data-go="dashboard"><span class="scene"></span><strong>London</strong><span>United Kingdom</span></button>
-        </div>
+        <ul class="favourites" id="favourites"></ul>
       </section>
 
       <!-- ==================== Saved trips ==================== -->
@@ -304,13 +303,13 @@
           <div class="setting">
             <div>
               <h2>Saved data</h2>
-              <p class="soft">Deletes every trip and favourite on this device.</p>
+              <p class="soft" id="saved-data"></p>
             </div>
-            <button class="button danger">Delete everything</button>
+            <button class="button danger" id="delete-button">Delete everything</button>
           </div>
         </div>
         <p class="credits">Weather and city data by <a href="https://open-meteo.com/">Open-Meteo.com</a>. The name of your location by <a href="https://www.bigdatacloud.com/">BigDataCloud</a>. Exchange rates by <a href="https://frankfurter.dev/">Frankfurter</a>.</p>
-        <p class="credits">Your location is rounded to about 1 km before it goes to Open-Meteo and BigDataCloud. NextHalt doesn't store it.</p>
+        <p class="credits">Your location is rounded to about 1 km before it goes to Open-Meteo and BigDataCloud. NextHalt only keeps it, on this device, when you save a trip or a favourite there.</p>
       </section>
     </main>
 
@@ -417,6 +416,11 @@
     <p class="soft"></p>
     <button class="button" data-action="retry">Try again</button>
   </li>
+</template>
+
+<!-- A favourite city on the Search screen -->
+<template id="favourite-card">
+  <li><button class="card favourite"><span class="scene"></span><strong></strong><span class="country"></span></button></li>
 </template>
 
 <!-- Trips: the card on the Saved trips screen -->

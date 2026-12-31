@@ -5,7 +5,7 @@ import { daysBetween, moneyText } from "./utils.js";
 
 // The six budget categories. "holds" lists the kinds of activities that count towards each one,
 // so every activity belongs to exactly one category.
-const categories = [
+export const categories = [
   { name: "Accommodation", colour: "var(--accommodation)", holds: ["Hotel"] },
   { name: "Food", colour: "var(--food)", holds: ["Food"] },
   { name: "Transportation", colour: "var(--transportation)", holds: ["Transport"] },

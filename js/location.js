@@ -1,13 +1,20 @@
 // Where the visitor is: for the first city on the page, and for a button on the Search screen.
-import { state, paris } from "./state.js";
+import { state, currentTrip, paris } from "./state.js";
 import { getPlace } from "./api.js";
 import { chooseCity, resetSearch, showCity } from "./search.js";
 
 const input = document.querySelector("#search-input");
 let fallback = paris;   // shown when the visitor's own city takes too long
 
-// The visitor may never answer the browser's question, so the page waits 1.5 seconds at most
+// The page opens the way it was left: with the last trip, when one was open.
+// Otherwise it asks for the visitor's city. The visitor may never answer the browser's question,
+// so the page waits 1.5 seconds at most.
 export function showFirstCity() {
+  const trip = currentTrip();
+  if (trip) {
+    showCity(trip.destination, trip.id);
+    return;
+  }
   setTimeout(showFallback, 1500);
   locate(showCity, showFallback);
 }

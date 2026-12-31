@@ -3,7 +3,7 @@ import { state, openTrip } from "./state.js";
 import { searchCities } from "./api.js";
 import { findFamous } from "./famous.js";
 import { showScreen, copyTemplate, noticeCard, loadingCards } from "./ui.js";
-import { placeText, numberText, coordinatesText } from "./utils.js";
+import { placeText, numberText, coordinatesText, isSamePlace } from "./utils.js";
 import { loadWeather } from "./weather.js";
 import { followCity } from "./currency.js";
 
@@ -140,8 +140,7 @@ export function resetSearch(message) {
 // Changes the city, but stays on the screen that is open. A trip opens with it:
 // the one with this tripId, or else a trip that goes to this city, or else none.
 export function showCity(city, tripId) {
-  const trip = state.trips.find(({ destination }) =>
-    destination.name === city.name && destination.region === city.region && destination.country === city.country);
+  const trip = state.trips.find((one) => isSamePlace(one.destination, city));
   state.destination = city;
   openTrip(tripId ?? trip?.id ?? null);
   drawDestination();

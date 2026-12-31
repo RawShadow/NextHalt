@@ -1,5 +1,7 @@
 // The one place that remembers what the app is showing.
 // Other files import this object, change it, then redraw the part that changed.
+import { isSamePlace } from "./utils.js";
+
 export const state = {
   screen: "dashboard",   // which screen is open
   look: "",              // the weather scene behind the page
@@ -28,7 +30,9 @@ export const state = {
 
   trips: [],                             // the user's own trips, each with its activities
   tripId: null,                          // the trip that is open, or null
-  filters: { date: "", category: "" }    // what the itinerary shows. "" means all.
+  filters: { date: "", category: "" },   // what the itinerary shows. "" means all.
+
+  favourites: []                         // cities with a star, each with the weather last seen there
 };
 
 // ---------- The open trip ----------
@@ -50,6 +54,21 @@ export function openTrip(id) {
 export function tripChanged() {
   document.dispatchEvent(new Event("tripchange"));
 }
+
+// ---------- Favourites ----------
+
+// The city on the dashboard, when it has a star. Otherwise undefined.
+export function currentFavourite() {
+  if (state.destination === null) return undefined;
+  return state.favourites.find((city) => isSamePlace(city, state.destination));
+}
+
+// The same idea as tripChanged, for favourites
+export function favouritesChanged() {
+  document.dispatchEvent(new Event("favouritechange"));
+}
+
+// ---------- The first city ----------
 
 // The first city when the visitor's own city is not known, so the dashboard is never empty
 export const paris = {

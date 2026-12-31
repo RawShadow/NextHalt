@@ -3,6 +3,7 @@ import { state, currentTrip } from "./state.js";
 import { getRate } from "./api.js";
 import { currencies, currencyOf } from "./countries.js";
 import { checkConversion } from "./validation.js";
+import { save } from "./storage.js";
 import { showErrors } from "./ui.js";
 import { dateText, moneyText, numberText, toNumber } from "./utils.js";
 
@@ -58,6 +59,7 @@ document.querySelector("#swap-button").addEventListener("click", () => {
 
 home.addEventListener("change", () => {
   state.homeCurrency = home.value;
+  save("currency", home.value);
   if (state.destination !== null) followCity(state.destination);
 });
 

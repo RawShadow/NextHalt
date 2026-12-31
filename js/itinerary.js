@@ -3,7 +3,7 @@ import { state, currentTrip, tripChanged } from "./state.js";
 import { checkActivity } from "./validation.js";
 import { copyTemplate, fillForm, noticeCard, readForm, showErrors, showToast } from "./ui.js";
 import { colourOf, totalOf } from "./budget.js";
-import { dateIn, dayText, daysBetween, moneyText, numberText, rangeText, toNumber, weekday } from "./utils.js";
+import { countText, dateIn, dayText, daysBetween, moneyText, numberText, rangeText, toNumber, weekday } from "./utils.js";
 
 const dialog = document.querySelector("#activity-dialog");
 const form = document.querySelector("#activity-form");
@@ -31,9 +31,8 @@ function overlapText(other) {
 }
 
 // "3 stops, ₹6,200"
-function countText(activities) {
-  const word = activities.length === 1 ? "stop" : "stops";
-  return `${activities.length} ${word}, ${moneyText(totalOf(activities), currentTrip().currency)}`;
+function sumText(activities) {
+  return `${countText(activities.length, "stop")}, ${moneyText(totalOf(activities), currentTrip().currency)}`;
 }
 
 // ---------- The form ----------
@@ -190,7 +189,7 @@ function emptyCard() {
 function dayBlock(activities) {
   const block = copyTemplate("day-block");
   block.querySelector("h2").textContent = dayText(activities[0].date);
-  block.querySelector("p").textContent = countText(activities);
+  block.querySelector("p").textContent = sumText(activities);
   block.querySelector("ol").append(...activities.map(stopCard));
   return block;
 }
@@ -251,7 +250,7 @@ function drawNextDay() {
 
   const content = copyTemplate("next-day-content");
   content.querySelector("h2").textContent = dayText(day);
-  content.querySelector("p").textContent = countText(activities);
+  content.querySelector("p").textContent = sumText(activities);
   content.querySelector("ol").append(...activities.slice(0, 4).map(smallStop));   // four fit next to each other
   if (activities.length > 4) content.querySelector("button").textContent = `See all ${activities.length} stops`;
   tile.replaceChildren(content);
