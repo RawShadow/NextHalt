@@ -40,7 +40,7 @@ NextHalt brings these things together. Every activity counts towards the budget 
 - Estimated costs for all travellers by plane, train, bus or car, a suggestion that fits the budget, and links to live prices
 - Every place opens on the map, and the itinerary prints as a clean PDF
 
-**Advanced features from the brief:** comparison of two cities, search that waits until you stop typing, overlap detection, print itinerary, dark mode, budget analytics, weather-based suggestions, favourite destinations and duplicate trips.
+**Advanced features:** comparison of two cities, search that waits until you stop typing, overlap detection, print itinerary, dark mode, budget analytics, weather-based suggestions, favourite destinations and duplicate trips.
 
 ## Screenshots
 
@@ -76,6 +76,10 @@ The page uses JavaScript modules, and browsers don't load those from a file that
 
 There is nothing to install and nothing to build.
 
+## Browsers
+
+NextHalt needs a browser from 2024 or later: Chrome or Edge 123, Safari 17.5, Firefox 121. It was tested in Chrome and in WebKit, the engine of Safari. It has not been tested in Firefox yet.
+
 ## Responsive behaviour
 
 - **Large screens:** sidebar on the left, tiles side by side, a longer train and a taller scene.
@@ -96,16 +100,28 @@ There is nothing to install and nothing to build.
 
 ## Files
 
-```
-index.html        the page and all templates
-css/              weather.css (colours), scenery.css (drawings), style.css (layout), print.css and one file for each extra panel
-js/app.js         start, theme and settings
-js/repair.js      restarts the page when the browser has mixed old and new files after an update
-js/state.js       the state object
-js/api.js         all requests
-js/…              one file for each feature, for example trips.js, itinerary.js, budget.js, compare.js
-images/           the scenes, drawn as SVG, and a few textures as WebP
-```
+| File | What is in it |
+|---|---|
+| `index.html` | The page and all templates |
+| `css/` | `weather.css` has the colours of each weather, `scenery.css` the drawings, `style.css` the layout and `print.css` the printed itinerary. The other three belong to one panel each |
+| `images/` | The scenes, drawn as SVG, and a few textures as WebP |
+| **Start and shared parts** | |
+| `js/app.js` | Start, buttons, theme and settings |
+| `js/state.js` | The state object |
+| `js/api.js` | All requests to other websites |
+| `js/storage.js` | Saving in the browser and loading again |
+| `js/validation.js` | The rules for all forms and for saved data |
+| `js/ui.js`, `js/utils.js` | Helpers for drawing, dates and money |
+| `js/repair.js` | Restarts the page if the browser has mixed old and new files after an update |
+| **Places and weather** | |
+| `js/search.js`, `js/place-field.js`, `js/famous.js` | Search, suggestions in forms, and famous places the search service doesn't know |
+| `js/location.js` | The city where the visitor is |
+| `js/weather.js`, `js/scene.js`, `js/fog.js` | Current weather and forecast, the matching scene, and the fog |
+| `js/world.js`, `js/favourites.js`, `js/compare.js` | World gallery, favourite cities, and two cities side by side |
+| `js/currency.js`, `js/countries.js` | Converter, and which country uses which currency |
+| **Trips** | |
+| `js/trips.js`, `js/itinerary.js`, `js/budget.js` | Saved trips, activities for each day, and the budget |
+| `js/trip-weather.js`, `js/travel.js` | Weather and packing list for the dates, and the costs of getting there and staying |
 
 ## Known limitations
 
