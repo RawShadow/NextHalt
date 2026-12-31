@@ -18,7 +18,13 @@ export const state = {
 
   // "loading", "success" or "error". After success it also holds the temperature, wind,
   // humidity, rain chance, weather code, sunrise, sunset and the seven days.
-  weather: { status: "loading" }
+  weather: { status: "loading" },
+
+  homeCurrency: "INR",   // chosen in Settings. The converter starts with it.
+
+  // The converter. "idle" has a note that says what to do. "loading", "success" and "error"
+  // have the amount and both currencies, and after success also the rate and its date.
+  currency: { status: "idle", note: "Choose a city or a currency" }
 };
 
 // The first city when the visitor's own city is not known, so the dashboard is never empty

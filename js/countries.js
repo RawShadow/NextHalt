@@ -11,12 +11,12 @@ const countriesOf = {
 
   // Europe
   EUR: "AD AT AX BE BG BL CY DE EE ES FI FR GF GP GR HR IE IT LT LU LV MC ME MF MQ MT NL PM PT RE SI SK SM TF VA XK YT",
-  ALL: "AL", BAM: "BA", BYN: "BY", CHF: "CH LI", CZK: "CZ", DKK: "DK FO GL", GBP: "GB GG IM JE GS IO",
+  ALL: "AL", BAM: "BA", BYN: "BY", CHF: "CH LI", CZK: "CZ", DKK: "DK FO GL", GBP: "GB GG IM JE GS",
   GIP: "GI", HUF: "HU", ISK: "IS", MDL: "MD", MKD: "MK", NOK: "NO SJ BV", PLN: "PL", RON: "RO",
   RSD: "RS", RUB: "RU", SEK: "SE", UAH: "UA",
 
   // North and South America
-  USD: "US AS BQ EC FM GU MH MP PR PW SV TC TL UM VG VI",
+  USD: "US AS BQ EC FM GU IO MH MP PR PW SV TC TL UM VG VI",
   ARS: "AR", AWG: "AW", BBD: "BB", BMD: "BM", BOB: "BO", BRL: "BR", BSD: "BS", BZD: "BZ", CAD: "CA",
   CLP: "CL", COP: "CO", CRC: "CR", CUP: "CU", DOP: "DO", FKP: "FK", GTQ: "GT", GYD: "GY", HNL: "HN",
   HTG: "HT", JMD: "JM", KYD: "KY", MXN: "MX", NIO: "NI", PAB: "PA", PEN: "PE", PYG: "PY", SRD: "SR",

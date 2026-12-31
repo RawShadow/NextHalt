@@ -5,6 +5,7 @@ import { showLook, pickLook, drawCard } from "./scene.js";
 import { timeIn } from "./utils.js";
 import { drawSearch } from "./search.js";
 import { drawWeather, drawTime, drawScene } from "./weather.js";
+import { drawCurrency } from "./currency.js";
 import { showFirstCity } from "./location.js";
 
 const app = document.querySelector(".app");
@@ -51,12 +52,6 @@ document.querySelector("#look-select").addEventListener("change", (event) => {
   drawScene();
 });
 
-// ---------- Forms ----------
-
-document.querySelector("#converter-form").addEventListener("submit", (event) => {
-  event.preventDefault();   // no page reload. Milestone 4 does the conversion here.
-});
-
 // ---------- Start ----------
 
 document.querySelectorAll(".card").forEach(drawCard);
@@ -65,5 +60,6 @@ document.querySelectorAll(".card").forEach(drawCard);
 showLook(pickLook("sunny", 20, timeIn(), "06:00", "18:00"));
 drawSearch();
 drawWeather();
+drawCurrency();
 showFirstCity();
 setInterval(drawTime, 10000);   // every 10 seconds, so the clock is never far behind

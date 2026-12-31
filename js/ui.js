@@ -44,3 +44,16 @@ export function loadingCards(count) {
   for (let i = 0; i < count; i++) cards.push(copyTemplate("loading-card"));
   return cards;
 }
+
+// Writes each message below its field and moves the cursor to the first wrong field.
+// With an empty list, it clears all messages of the form.
+export function showErrors(form, errors) {
+  form.querySelectorAll("[data-error]").forEach((line) => {
+    const field = line.dataset.error;
+    const error = errors.find((one) => one.field === field);
+    line.textContent = error ? error.text : "";
+    form.elements[field].setAttribute("aria-invalid", error !== undefined);
+  });
+
+  if (errors.length > 0) form.elements[errors[0].field].focus();
+}

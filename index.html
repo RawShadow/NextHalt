@@ -177,28 +177,31 @@
             <div class="buttons"><button class="button" data-go="itinerary">Open itinerary</button></div>
           </section>
 
-          <!-- Currency converter -->
+          <!-- Currency converter. currency.js fills the dropdowns, the result and the messages. -->
           <section class="panel narrow converter">
             <h2>Convert your budget</h2>
             <form id="converter-form" novalidate>
               <div class="money-boxes">
                 <div class="money">
                   <label for="amount">You have</label>
-                  <input id="amount" inputmode="decimal" value="150000">
-                  <select id="from-currency" aria-label="From currency"><option>INR</option><option>USD</option><option>GBP</option></select>
+                  <input id="amount" name="amount" inputmode="decimal" maxlength="15" value="1,50,000" autocomplete="off" aria-describedby="amount-error">
+                  <select name="from" data-currencies aria-label="From currency" aria-describedby="from-error"><option value="">Choose</option></select>
+                  <p class="message" id="amount-error" data-error="amount"></p>
+                  <p class="message" id="from-error" data-error="from"></p>
                 </div>
-                <div class="money">
-                  <label for="converted">You get</label>
-                  <output id="converted">1,513.65</output>
-                  <select id="to-currency" aria-label="To currency"><option>EUR</option><option>GBP</option><option>JPY</option></select>
-                </div>
-                <button type="button" class="round-button swap-button" aria-label="Swap currencies">
+                <button type="button" class="round-button swap-button" id="swap-button" aria-label="Swap currencies">
                   <svg class="icon"><use href="images/icons.svg#swap"/></svg>
                 </button>
+                <div class="money">
+                  <label for="converted">You get</label>
+                  <output id="converted"></output>
+                  <select name="to" data-currencies aria-label="To currency" aria-describedby="to-error"><option value="">Choose</option></select>
+                  <p class="message" id="to-error" data-error="to"></p>
+                </div>
               </div>
               <div class="panel-head">
-                <p>1 INR is 0.010091 EUR<br>Updated 24 December 2026</p>
-                <button class="button">Convert</button>
+                <p class="rate-info" id="rate-info" role="status"></p>
+                <button class="button" id="convert-button">Convert</button>
               </div>
             </form>
           </section>
@@ -454,7 +457,7 @@
               <h2>Home currency</h2>
               <p class="soft">Used for new trips and the converter.</p>
             </div>
-            <select id="home-currency" aria-label="Home currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select>
+            <select id="home-currency" data-currencies aria-label="Home currency"></select>
           </div>
           <div class="setting">
             <div>
@@ -524,7 +527,7 @@
       <label class="field half"><span>Start date</span><input type="date" name="startDate"></label>
       <label class="field half"><span>End date</span><input type="date" name="endDate"></label>
       <label class="field half"><span>Budget</span><input name="budget" inputmode="decimal"></label>
-      <label class="field half"><span>Currency</span><select name="currency"><option>INR</option><option>USD</option><option>EUR</option><option>GBP</option></select></label>
+      <label class="field half"><span>Currency</span><select name="currency" data-currencies></select></label>
       <label class="field full"><span>Notes</span><textarea name="notes" rows="2"></textarea></label>
       <div class="buttons full">
         <button type="button" class="button quiet" data-close>Cancel</button>

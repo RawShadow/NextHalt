@@ -5,6 +5,7 @@ import { findFamous } from "./famous.js";
 import { showScreen, copyTemplate, noticeCard, loadingCards } from "./ui.js";
 import { placeText, numberText, coordinatesText } from "./utils.js";
 import { loadWeather } from "./weather.js";
+import { followCity } from "./currency.js";
 
 const form = document.querySelector("#search-form");
 const input = document.querySelector("#search-input");
@@ -140,7 +141,8 @@ export function resetSearch(message) {
 export function showCity(city) {
   state.destination = city;
   drawDestination();
-  loadWeather();
+  loadWeather();      // both requests start now. Neither waits for the other.
+  followCity(city);
 }
 
 // Writes the chosen city on the dashboard and in the header

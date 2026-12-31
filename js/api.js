@@ -58,6 +58,13 @@ export async function getPlace(position) {
   };
 }
 
+// How much one unit of a currency is worth in another one, and the day of that rate:
+// { rate: 0.010055, date: "2026-12-29" }
+export async function getRate(from, to) {
+  const { rate, date } = await getJson(`https://api.frankfurter.dev/v2/rate/${from}/${to}`);
+  return { rate, date };
+}
+
 // The current weather and the next seven days for a city
 export async function getWeather(city) {
   const { current, daily } = await getJson(

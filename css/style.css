@@ -339,6 +339,11 @@ time {
   background: color-mix(in srgb, var(--accent) 84%, white);
 }
 
+.button:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .button.quiet {
   color: var(--text);
   background: var(--inset);
@@ -450,6 +455,10 @@ option {
   font-weight: 500;
   color: #7a3e00;
   background: #ffecc9;
+}
+
+.message:empty {
+  display: none;
 }
 
 /* ---------- Title at the top of each screen ---------- */
@@ -885,9 +894,8 @@ option {
 }
 
 .money-boxes {
-  position: relative;
   display: grid;
-  gap: 12px;
+  gap: 16px;
   margin: 1.5rem 0 1.6rem;
 }
 
@@ -895,15 +903,26 @@ option {
   display: grid;
   grid-template-columns: minmax(0, 1fr) auto;
   align-items: center;
-  gap: 0.2rem 1rem;
-  padding: 0.95rem 1.1rem;
+  gap: 0.35rem 1rem;
+  padding: 0.7rem 0.8rem 1.15rem 1.1rem;
   border-radius: 18px;
   background: var(--inset);
 }
 
 .money label {
-  grid-column: 1 / -1;
   font-size: var(--small);
+}
+
+/* The amount and the messages use the whole width. Some currencies need long numbers,
+   and from about 14 letters on, --letters makes them smaller (see drawCurrency). */
+.money input,
+.money output,
+.money .message {
+  grid-column: 1 / -1;
+}
+
+.money .message {
+  margin-bottom: 0.4rem;   /* room for the swap button */
 }
 
 .money input,
@@ -911,7 +930,7 @@ option {
   width: 100%;
   padding: 0;
   border: 0;
-  font-size: 2.3rem;
+  font-size: min(2.3rem, calc(30rem / var(--letters, 1)));
   font-weight: 700;
   font-stretch: 108%;
   line-height: 1.1;
@@ -919,25 +938,58 @@ option {
   background: none;
 }
 
+/* Just wide enough for the code. The name behind it only shows in the open list. */
 .money select {
-  min-width: 118px;
+  grid-area: 1 / 2;
+  width: 122px;
   min-height: 44px;
   border-radius: 999px;
   font-weight: 700;
 }
 
+/* While the rate is loading, the result is empty and a pulsing bar takes its place */
+.money output:empty {
+  width: 60%;
+  height: 1.1em;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.22);
+  animation: loading 0.8s ease-in-out infinite alternate;
+}
+
+/* The whole box gets a border when its amount has the focus, or when one of its fields is wrong */
+.money input:focus-visible {
+  outline: 0;
+}
+
+.money:has(input:focus-visible) {
+  box-shadow: inset 0 0 0 3px var(--accent);
+}
+
+.money:has([aria-invalid="true"]) {
+  box-shadow: inset 0 0 0 3px #ffd28a;
+}
+
+/* It lies over the gap between the two boxes: 46px high, but it takes no height of its own */
 .swap-button {
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  translate: -50% -50%;
+  z-index: 1;
+  justify-self: center;
+  margin-block: -31px;
   color: var(--on-accent);
   background: var(--accent);
   box-shadow: 0 0 0 6px var(--feature);
 }
 
 .converter .panel-head {
+  flex-wrap: nowrap;   /* a long text breaks, but the button stays where it is */
   align-items: center;
+}
+
+.converter .button {
+  flex: none;
+}
+
+.rate-info {
+  white-space: pre-line;   /* the text has a line break before the date */
 }
 
 
@@ -1279,7 +1331,7 @@ option {
 }
 
 .setting select {
-  min-width: 170px;
+  width: 250px;
 }
 
 .credits {
@@ -1524,11 +1576,6 @@ dialog[open] {
     width: 8px;
     height: 100%;
     background: linear-gradient(var(--colour) 50%, var(--next) 50%);
-  }
-
-  .money input,
-  .money output {
-    font-size: 1.9rem;
   }
 
   /* Itinerary: times move above each card */
